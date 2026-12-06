@@ -1,0 +1,7 @@
+{
+  "name": "indian-fo-intel",
+  "version": "0.2.0",
+  "description": "INDIAN F&O MARKET INTELLIGENCE BOT: research-only NSE options intelligence (NIFTY, BANKNIFTY, FINNIFTY, eligible stock options) using the official Zerodha Kite MCP (read-only use). Eight skills: orchestration, live market, options chain, technicals, news, strategy research, risk, signal validation. Never places orders.",
+  "author": { "name": "Ranjith" },
+  "keywords": ["nse", "options", "fno", "zerodha", "kite", "research", "alerts"]
+}
