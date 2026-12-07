@@ -52,7 +52,7 @@ Only the nine in `references/strategy-rules.md`. A stock gets at most one strate
 2. Report per `references/report-templates.md`; signals per `references/signal-format.md`.
 3. Action list: each item with label, reason, evidence and source tag (BROKER-CONFIRMED / MARKET-DATA OBSERVATION / AI-GENERATED WARNING).
 4. Audit table: step | skill | status | key evidence | data timestamp | failures.
-5. Dashboard snapshot JSON written and the Command Center artifact republished (see `references/dashboard-snapshot.md`); if publishing fails say "Dashboard not refreshed".
+5. Dashboard data files written with the exact columns in `references/dashboard-snapshot.md` and the Command Center datasets refreshed (data only, never the page); if that fails say "Dashboard not refreshed: <reason>".
 
 ## Validation rules
 - Only `equity-signal-validation` BUY CANDIDATE (14/14) may carry entry/stop/targets as a candidate; everything else shows triggers.

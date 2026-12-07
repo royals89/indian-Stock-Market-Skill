@@ -81,7 +81,7 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
 These are **snapshots at fixed times**, not real-time monitoring. NSE/BSE holidays are skipped. Task prompts: [`equity-bot/docs/task-prompts.md`](equity-bot/docs/task-prompts.md).
 
 ## Setup
-1. **Install the plugin.** Build the package (see [`equity-bot/plugin/README.md`](equity-bot/plugin/README.md)) and upload `indian-equity-swing-intel-v1.2.0.plugin` at claude.ai → Settings → Plugins.
+1. **Install the plugin.** Build the package (see [`equity-bot/plugin/README.md`](equity-bot/plugin/README.md)) and upload `indian-equity-swing-intel-v1.2.1.plugin` at claude.ai → Settings → Plugins.
 2. **Add the Kite connector.** claude.ai → Settings → Connectors → add custom connector `https://mcp.kite.trade/mcp` (Zerodha's official hosted Kite MCP).
 3. **Lock down Kite permissions** (Settings → Connectors → Kite MCP → tool permissions):
    - `gtt` → **Never allow**, `alerts` → **Never allow**, `mutual_funds` → **Never allow**

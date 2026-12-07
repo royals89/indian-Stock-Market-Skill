@@ -1,4 +1,4 @@
-# indian-equity-swing-intel v1.2.0
+# indian-equity-swing-intel v1.2.1
 
 Claude plugin: **Indian Equity Swing Trading Intelligence Bot** + **Zerodha read-only portfolio monitor**.
 Research-only NSE/BSE cash-equity swing analysis (2–30 sessions), max ₹10,000 per BUY candidate, whole shares, long only. No F&O, no intraday, no short selling, never places orders.
@@ -18,5 +18,5 @@ python3 tests/test_v12.py           # 84 checks
 
 ## Build the .plugin package
 ```bash
-cd equity-bot/plugin && zip -r ../indian-equity-swing-intel-v1.2.0.plugin . -x '*/__pycache__/*' '*.pyc' '.pytest_cache/*'
+cd equity-bot/plugin && zip -r ../indian-equity-swing-intel-v1.2.1.plugin . -x '*/__pycache__/*' '*.pyc' '.pytest_cache/*'
 ```

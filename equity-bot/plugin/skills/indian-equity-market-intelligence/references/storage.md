@@ -10,7 +10,7 @@ Root: `/mnt/project-files/equity-bot/` (shared, survives sessions; last write wi
 | `data/eod_closes.csv` | EOD close panel for RS (Kite ohlc/historical) | screening | append |
 | `data/liquidity.csv` | median 20D traded value per symbol | screening | rewrite (small) |
 | `dq-incidents/YYYY-MM.jsonl` | data-quality failures | market-data-quality | append |
-| `dashboard/snapshots/YYYY-MM-DD_HHMM.json` | dashboard snapshot (schema in dashboard-snapshot.md) | master | new file per run |
+| `dashboard/snapshots/YYYY-MM-DD_HHMM.json` | full run snapshot (dataset columns in dashboard-snapshot.md) | master | new file per run |
 | `dashboard/latest.json` | copy of the newest snapshot | master | rewrite |
 | `performance/YYYY-Www.json` | perf.py output | performance analytics | new file per week |
 | `research/registry.jsonl` | registered hypotheses / parameter sets | performance analytics | append; never edit |
