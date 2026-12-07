@@ -98,6 +98,7 @@ These are **snapshots at fixed times**, not real-time monitoring. NSE/BSE holida
 equity-bot/
   plugin/                 Claude plugin source (agent, 12 skills, scripts, tests)
   docs/                   Task prompts, security posture and capability matrix
+  command-center/         Dashboard page (no data; runs upload data files)
   activation-report.md    v1.2 build and go-live report
   signals/README.md       Signal-log location (log files are private, git-ignored)
 archive/                  Retired F&O bot (indian-fo-intel v0.2.0), reference only

@@ -1,0 +1,369 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sw{font-family:var(--font-anthropic-sans);color:var(--color-fg);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.sw-banner{border:2px solid var(--color-warn);background:color-mix(in srgb,var(--color-warn) 12%,transparent);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-body);display:flex;gap:var(--cds-gap-sm);align-items:center;flex-wrap:wrap}
+.sw-banner b{letter-spacing:.06em;color:var(--color-warn)}
+.sw-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;letter-spacing:.02em}
+.sw-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:4px 0 0;display:flex;gap:var(--cds-gap-md);flex-wrap:wrap}
+.sw-take{margin:var(--cds-gap-sm) 0 0;font-size:var(--cds-font-size-body)}
+.sw-nav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:3;background:var(--color-bg);padding:6px 0;border-bottom:1px solid var(--color-border-line)}
+.sw-nav a{font-size:var(--cds-font-size-caption);text-decoration:none;color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.sw-nav a:hover{background:var(--color-panel)}
+.sw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-sm)}
+.sw-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);min-width:0}
+.sw-kpi .lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em}
+.sw-kpi .val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-kpi .sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.sw-sec{scroll-margin-top:48px;display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.sw-sec>h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;display:flex;align-items:center;gap:8px;border-left:3px solid var(--color-fg);padding-left:8px}
+.sw-sec>h2 .tag{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:400;margin-left:auto}
+.sw-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:var(--cds-gap-sm)}
+.sw-card h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.sw-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.sw-tw{overflow-x:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.sw-t{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.sw-t th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--color-border-line);background:var(--color-panel);position:sticky;top:0}
+.sw-t td{padding:6px 8px;border-bottom:1px solid var(--color-border-line)}
+.sw-t tr:last-child td{border-bottom:0}
+.sw-t .n{text-align:right}
+.sw-t td.wrap{white-space:normal;min-width:220px}
+.sw-t td.empty{white-space:normal;color:var(--color-fg-muted);padding:12px 8px}
+.sw-t tr.oos td{color:var(--color-fg-muted)}
+.pos{color:var(--color-ok)} .neg{color:var(--color-bad)} .mut{color:var(--color-fg-muted)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:var(--cds-font-weight-medium);border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--color-ok)} .pill.warn{color:var(--color-warn)} .pill.bad{color:var(--color-bad)} .pill.mut{color:var(--color-fg-muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.ok{background:var(--color-ok)} .dot.warn{background:var(--color-warn)} .dot.bad{background:var(--color-bad)}
+.sw-chart{position:relative;min-height:120px;width:100%}
+.sw-chart svg{display:block;width:100%}
+.sw-chart text{fill:var(--cds-text-secondary);font-size:11px}
+.sw-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--color-fg);white-space:nowrap;z-index:5}
+.sw-dq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--cds-gap-sm)}
+.sw-dq .sw-card .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.05em}
+.sw-dq .sw-card .s{font-weight:var(--cds-font-weight-medium);margin-top:4px}
+.sw-dq .sw-card .v{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.sw-empty{border:1px dashed var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sw-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+@media print{.sw-nav{position:static}.sw-tw{overflow:visible}}
+</style>
+
+<div class="sw">
+  <div class="sw-banner" id="run-banner" role="note"><b>SCHEDULED SNAPSHOT · REAL READ-ONLY DATA</b><span>Last run: <span data-draw="banner-asof" data-source="market" data-field="as_of" data-row="0">—</span>. Data label: <span data-draw="banner-label" data-source="market" data-field="data_label" data-row="0">—</span>. Updated by scheduled runs (08:41, 10:17, 12:17, 14:17, 16:07 IST Mon–Fri; Sat 10:23), not a live feed. Research labels only, not advice and not orders.</span></div>
+
+  <header class="sw-head" id="head">
+    <h1>INDIAN EQUITY SWING TRADING COMMAND CENTER</h1>
+    <p class="sw-sub"><span>Snapshot: <b data-draw="asof" data-source="market" data-field="as_of" data-row="0">—</b></span><span>Timezone: Asia/Kolkata</span><span>Refresh: on each scheduled run or on request; not live</span><span>Scope: NSE/BSE cash equity, long only, ₹10,000 max per trade</span></p>
+    <p class="sw-take" id="takeaway">Market regime is <b data-draw="t-regime" data-source="market" data-field="regime" data-row="0">—</b> with India VIX at <b data-draw="t-vix" data-source="market" data-field="vix" data-row="0">—</b>. The latest run produced <b data-draw="t-buy" data-source="buy_count">—</b> BUY candidates, and <b data-draw="t-noplan" data-source="noplan_count">—</b> of your in-scope holdings have no confirmed stop: no AI swing plan, and no broker stop that could be confirmed (GTT not readable or none).</p>
+  </header>
+
+  <nav class="sw-nav" id="nav" aria-label="Sections">
+    <a href="#sec-a">A · Market</a><a href="#sec-b">B · Opportunities</a><a href="#sec-c">C · Orders</a><a href="#sec-d">D · Portfolio</a><a href="#sec-e">E · Risk</a><a href="#sec-f">F · News</a><a href="#sec-g">G · Performance</a><a href="#sec-h">H · Data quality</a>
+  </nav>
+
+  <section class="sw-sec" id="sec-a">
+    <h2>A · Market Overview <span class="tag">Kite read-only · see data label</span></h2>
+    <div class="sw-kpis">
+      <div class="sw-card sw-kpi" id="kpi-regime"><div class="lbl">Market regime</div><div class="val" data-draw="k-regime" data-source="market" data-field="regime" data-row="0">—</div><div class="sub" data-draw="k-trend" data-source="market" data-field="nifty_trend" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-nifty"><div class="lbl">NIFTY 50</div><div class="val" data-draw="k-nifty" data-source="indices" data-field="last" data-where="index=NIFTY%2050">—</div><div class="sub">Day <span data-draw="k-nifty-chg" data-source="indices" data-field="chg_pct" data-where="index=NIFTY%2050">—</span>%</div></div>
+      <div class="sw-card sw-kpi" id="kpi-vix"><div class="lbl">India VIX</div><div class="val" data-draw="k-vix" data-source="market" data-field="vix" data-row="0">—</div><div class="sub" data-draw="k-vix-band">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-breadth"><div class="lbl">Breadth (A / D)</div><div class="val" data-draw="k-ad" data-source="market" data-row="0">—</div><div class="sub" data-draw="k-breadth" data-source="market" data-field="breadth_status" data-row="0">—</div></div>
+    </div>
+    <p class="sw-note" data-draw="k-basis" data-source="market" data-field="regime_basis" data-row="0">—</p>
+    <div class="sw-grid2">
+      <div class="sw-card" id="card-sectors"><h3>Sector indices, 1-day change %</h3><p class="sw-note">Close vs previous close. Hover a bar for relative strength vs NIFTY 500 on the day. One day is not a trend.</p><div class="sw-chart" data-draw="sector-chart" data-source="sectors"></div></div>
+      <div class="sw-card" id="card-indices"><h3>Indices</h3>
+        <div class="sw-tw"><table class="sw-t" data-source="indices" data-row-key="index"><thead><tr><th data-field="index">Index</th><th class="n" data-field="last">Last</th><th class="n" data-field="chg_pct">Day %</th><th class="n" data-field="chg_1w_pct">1W %</th><th data-field="trend">Daily trend</th></tr></thead><tbody data-draw="indices-body"></tbody></table></div>
+        <h3 style="margin-top:var(--cds-gap-md)">Major market events</h3>
+        <div class="sw-tw"><table class="sw-t" data-source="events_view" data-row-key="event"><thead><tr><th data-field="date">Date</th><th data-field="event">Event</th><th data-field="scope">Scope</th><th data-field="risk">Risk</th></tr></thead><tbody data-draw="events-body"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sw-sec" id="sec-b">
+    <h2>B · Trading Opportunities <span class="tag">research labels, not orders</span></h2>
+    <p class="sw-note">Quantity = whole shares within ₹10,000 after a charges buffer. Planned loss and rewards are net of estimated Zerodha delivery charges.</p>
+    <div class="sw-tw"><table class="sw-t" data-source="opps_view" data-row-key="signal_id"><thead><tr>
+      <th data-field="signal_id">Signal</th><th data-field="symbol">Symbol</th><th data-field="decision">Decision</th><th data-field="setup">Setup</th><th class="n" data-field="ltp">LTP</th><th data-field="price_ts">Price time</th><th class="n" data-field="entry_lo">Entry from</th><th class="n" data-field="entry_hi">Entry to</th><th class="n" data-field="stop">Stop</th><th class="n" data-field="t1">T1</th><th class="n" data-field="t2">T2</th><th class="n" data-field="t3">T3</th><th class="n" data-field="qty">Qty</th><th class="n" data-field="invest">Investment</th><th class="n" data-field="charges">Est. charges</th><th class="n" data-field="risk_inr">Planned loss</th><th class="n" data-field="reward_t2">Reward @T2</th><th class="n" data-field="rr_t2">R:R</th><th data-field="grade">Grade</th><th data-field="note">Why</th>
+    </tr></thead><tbody data-draw="opps-body"></tbody></table></div>
+  </section>
+
+  <section class="sw-sec" id="sec-c">
+    <h2>C · Zerodha Orders <span class="tag">BROKER-CONFIRMED · read-only</span></h2>
+    <p class="sw-note">Orders that are not NSE/BSE delivery (CNC) equity, such as NFO or MIS, are shown in grey as out of scope and are not analysed.</p>
+    <div class="sw-tw"><table class="sw-t" data-source="orders_view" data-row-key="order_id"><thead><tr>
+      <th data-field="order_id">Order ID</th><th data-field="symbol">Symbol</th><th data-field="exchange">Exch</th><th data-field="product">Product</th><th data-field="txn">Type</th><th class="n" data-field="qty">Req qty</th><th class="n" data-field="filled">Filled</th><th class="n" data-field="pending">Pending</th><th class="n" data-field="avg_price">Avg exec price</th><th data-field="status">Status</th><th data-field="order_ts">Order time</th><th data-field="scope">Scope</th><th data-field="status_message">Broker message</th>
+    </tr></thead><tbody data-draw="orders-body"></tbody></table></div>
+  </section>
+
+  <section class="sw-sec" id="sec-d">
+    <h2>D · Portfolio <span class="tag">BROKER-CONFIRMED · read-only</span></h2>
+    <p class="sw-note">Totals cover the in-scope cash-equity holdings only. Non-equity holdings (e.g. InvITs, SGBs) are listed in grey and counted separately. Realised P&amp;L is not available from the holdings feed.</p>
+    <div class="sw-kpis">
+      <div class="sw-card sw-kpi" id="kpi-invested"><div class="lbl">Invested (equity)</div><div class="val" data-draw="p-invested" data-source="portfolio_totals" data-field="invested" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-value"><div class="lbl">Current value (equity)</div><div class="val" data-draw="p-value" data-source="portfolio_totals" data-field="value" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-upl"><div class="lbl">Unrealised P&amp;L</div><div class="val" data-draw="p-upl" data-source="portfolio_totals" data-field="unrealised" data-row="0">—</div><div class="sub" data-draw="p-uplpct" data-source="portfolio_totals" data-field="unrealised_pct" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-oos"><div class="lbl">Out of scope value</div><div class="val" data-draw="p-oos" data-source="portfolio_totals" data-field="oos_value" data-row="0">—</div><div class="sub">Non-equity, not analysed</div></div>
+      <div class="sw-card sw-kpi" id="kpi-count"><div class="lbl">Holdings</div><div class="val" data-draw="p-count" data-source="portfolio_totals" data-field="count_label" data-row="0">—</div><div class="sub">in scope / total</div></div>
+    </div>
+    <div class="sw-grid2">
+      <div class="sw-card" id="card-holdings"><h3>Holdings</h3>
+        <div class="sw-tw"><table class="sw-t" data-source="holdings" data-row-key="symbol"><thead><tr>
+          <th data-field="symbol">Symbol</th><th data-field="exchange">Exch</th><th data-field="kind">Type</th><th data-field="sector">Industry</th><th class="n" data-field="qty">Qty</th><th class="n" data-field="avg">Avg entry</th><th class="n" data-field="ltp">LTP</th><th class="n" data-field="value">Value</th><th class="n" data-field="unrealised">Unrealised</th><th class="n" data-field="unrealised_pct">Unrl. %</th><th class="n" data-source="holdings_calc" data-field="alloc_pct">Alloc %</th>
+        </tr></thead><tbody data-draw="holdings-body"></tbody></table></div>
+      </div>
+      <div class="sw-card" id="card-exposure"><h3>Industry exposure, % of equity value</h3><p class="sw-note">Industry from the NIFTY 500 constituent list. Holdings outside that list are grouped as such.</p><div class="sw-chart" data-draw="exposure-chart" data-source="sector_exposure"></div></div>
+    </div>
+  </section>
+
+  <section class="sw-sec" id="sec-e">
+    <h2>E · Risk Dashboard <span class="tag">CALCULATED</span></h2>
+    <p class="sw-note">“AI stop” and targets are research levels only. “Broker stop” is an order or GTT that exists at Zerodha. An AI level is never an active protective order.</p>
+    <div class="sw-card" id="card-ladder"><h3>Where each holding sits between its stop and targets</h3><div class="sw-chart" data-draw="ladder-chart" data-source="risk"></div></div>
+    <div class="sw-tw"><table class="sw-t" data-source="risk" data-row-key="symbol"><thead><tr>
+      <th data-field="symbol">Symbol</th><th class="n" data-field="avg">Avg entry</th><th class="n" data-field="ltp">LTP</th><th class="n" data-field="ai_stop">AI stop</th><th data-field="broker_stop">Broker stop</th><th class="n" data-field="t1">T1</th><th class="n" data-field="t2">T2</th><th class="n" data-field="t3">T3</th><th data-field="label">Label</th><th data-field="alert">Alert</th>
+    </tr></thead><tbody data-draw="risk-body"></tbody></table></div>
+  </section>
+
+  <section class="sw-sec" id="sec-f">
+    <h2>F · News and Events <span class="tag">latest run</span></h2>
+    <div class="sw-tw"><table class="sw-t" data-source="news_view" data-row-key="headline"><thead><tr>
+      <th data-field="published">Published</th><th data-field="company">Company</th><th data-field="category">Category</th><th data-field="headline">Headline</th><th data-field="source">Source</th><th data-field="impact">Impact</th><th data-field="status">Status</th><th data-field="priced_in">Priced in?</th>
+    </tr></thead><tbody data-draw="news-body"></tbody></table></div>
+  </section>
+
+  <section class="sw-sec" id="sec-g">
+    <h2>G · Performance Analytics <span class="tag">trade journal</span></h2>
+    <div class="sw-kpis">
+      <div class="sw-card sw-kpi" id="kpi-trades"><div class="lbl">Closed trades</div><div class="val" data-draw="g-n" data-source="perf_summary" data-field="trades" data-row="0">—</div><div class="sub" data-draw="g-state" data-source="perf_summary" data-field="state" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-win"><div class="lbl">Win rate</div><div class="val" data-draw="g-win" data-source="perf_summary" data-field="win_rate" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-exp"><div class="lbl">Expectancy / trade</div><div class="val" data-draw="g-exp" data-source="perf_summary" data-field="expectancy" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-pf"><div class="lbl">Profit factor</div><div class="val" data-draw="g-pf" data-source="perf_summary" data-field="profit_factor" data-row="0">—</div></div>
+      <div class="sw-card sw-kpi" id="kpi-dd"><div class="lbl">Max drawdown</div><div class="val" data-draw="g-dd" data-source="perf_summary" data-field="max_dd" data-row="0">—</div></div>
+    </div>
+    <p class="sw-note">Metrics need at least 30 closed trades before they mean anything; below that the page says “insufficient sample”. Only trades the journal records count, and hypothetical (signal-only) results are kept apart from actual fills.</p>
+    <div class="sw-card" id="card-equity"><h3>Cumulative net P&amp;L (₹) by exit date</h3><div class="sw-chart" data-draw="equity-chart" data-source="equity_curve"></div></div>
+  </section>
+
+  <section class="sw-sec" id="sec-h">
+    <h2>H · Data Quality <span class="tag">this run</span></h2>
+    <div class="sw-dq" data-draw="dq-cards" data-source="dq"></div>
+  </section>
+
+  <details class="sw-foot" id="about"><summary>About this snapshot</summary>
+    <p>Sources: Zerodha Kite Connect via the read-only Kite MCP (orders, trades, holdings, positions, GTT list, quote, ohlc and daily candles). No order, GTT or alert was created, changed or cancelled. Kite ohlc carries no as-of time, so index values are labelled with the fetch time.</p>
+    <p>Each section shows only what the latest run recorded. A section with nothing recorded says so instead of showing numbers; that is a data gap, not a market view. See H · Data Quality for what was missing or stale.</p>
+    <p>Charges model for sizing: Zerodha retail delivery (STT 0.1% each side, NSE txn 0.00307%, SEBI fee, stamp 0.015% on buy, GST 18%, DP ₹15.34 per scrip on sell).</p>
+  </details>
+</div>
+
+<script>
+window.SW = (function(){
+  const inr = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2,minimumFractionDigits:2});
+  const inr0 = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+  const num = new Intl.NumberFormat('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2});
+  const int = new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
+  const dt = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+  const d = new Intl.DateTimeFormat('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'});
+  const isNum = (v) => v !== null && v !== undefined && v !== '' && !isNaN(+v);
+  const f = {
+    inr: (v) => isNum(v) ? inr.format(+v) : '—',
+    inr0: (v) => isNum(v) ? inr0.format(+v) : '—',
+    num: (v) => isNum(v) ? num.format(+v) : '—',
+    int: (v) => isNum(v) ? int.format(+v) : '—',
+    pct: (v) => isNum(v) ? ((+v>0?'+':'') + (+v).toFixed(2)) : '—',
+    ts: (v) => v ? dt.format(new Date(v)) + ' IST' : '—',
+    date: (v) => v ? d.format(new Date(v + 'T00:00:00Z')) : '—',
+    txt: (v) => (v === null || v === undefined || v === '') ? '—' : String(v)
+  };
+  const sign = (v) => !isNum(v) ? 'mut' : (+v > 0 ? 'pos' : (+v < 0 ? 'neg' : 'mut'));
+  const decisionCls = {'BUY CANDIDATE':'ok','WAIT FOR CONFIRMATION':'warn','WATCHLIST':'warn','HOLD / MONITOR':'mut','REDUCE RISK REVIEW REQUIRED':'warn','EXIT REVIEW REQUIRED':'bad','AVOID':'bad','NO TRADE':'mut','NO PLAN':'warn'};
+  const statusCls = {COMPLETE:'ok',OPEN:'warn',REJECTED:'bad',CANCELLED:'mut',UPTREND:'ok',SIDEWAYS:'warn',DOWNTREND:'bad',NONE:'bad',High:'bad',Medium:'warn',Low:'ok'};
+  function pill(text, cls){ const s=document.createElement('span'); s.className='pill '+(cls||'mut'); s.textContent=text; return s; }
+  function msg(tbody, n, text){ const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=n; td.className='empty'; td.textContent=text; tr.appendChild(td); tbody.appendChild(tr); }
+  function rows(tbody, id, key, cols, opt){
+    opt = opt || {}; const g = dash.data(id); tbody.replaceChildren();
+    if (g.status !== 'ok') return msg(tbody, cols.length, g.status==='loading' ? 'Loading…' : (g.status==='error' ? 'This source failed to load.' : '—'));
+    if (!Array.isArray(g.data) || !g.data.length) return msg(tbody, cols.length, opt.empty || 'No rows in this snapshot.');
+    g.data.forEach((r) => {
+      const tr=document.createElement('tr'); tr.dataset.key=String(r[key]); if (opt.rowCls) tr.className=opt.rowCls(r)||'';
+      const x = opt.extra ? (opt.extra(r) || {}) : {};
+      cols.forEach((c) => {
+        const td=document.createElement('td'); const v = c.calc ? x[c.f] : r[c.f];
+        if (c.n) td.className='n'; if (c.wrap) td.className='wrap';
+        if (c.pill) td.appendChild(pill(f.txt(v), c.pill(v, r)));
+        else { td.textContent = (c.fmt||f.txt)(v); if (c.signed) td.classList.add(sign(v)); }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  function byKey(id, key){ const g=dash.data(id); const m={}; if(g.status==='ok' && Array.isArray(g.data)) g.data.forEach(r=>m[r[key]]=r); return m; }
+  function one(el, id, field, fmt){
+    const g = dash.data(id); el.classList.toggle('dash-skeleton', g.status==='loading');
+    if (g.status!=='ok' || !Array.isArray(g.data) || !g.data.length) { el.textContent='—'; return null; }
+    const row = el.dataset.where ? g.data.find(r => { const [k,v]=el.dataset.where.split('='); return String(r[k])===decodeURIComponent(v); }) : g.data[+(el.dataset.row||0)];
+    el.textContent = row ? (fmt||f.txt)(row[field]) : '—'; return row ? row[field] : null;
+  }
+  function tip(el){ let t=el.querySelector(':scope > .sw-tip'); if(!t){t=document.createElement('div'); t.className='sw-tip'; t.hidden=true; el.appendChild(t);} return t; }
+  function showTip(el, t, lines, ev){
+    t.replaceChildren(); lines.forEach((line,i)=>{ const dv=document.createElement('div'); dv.textContent=line; if(i===0) dv.style.fontWeight='600'; t.appendChild(dv); });
+    t.hidden=false; const b=el.getBoundingClientRect(); let x=ev.clientX-b.left+12, y=ev.clientY-b.top+12;
+    if (x + t.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX-b.left-t.offsetWidth-12);
+    t.style.left=x+'px'; t.style.top=y+'px';
+  }
+  function emptyBox(el, g, text){ el.replaceChildren(); const p=document.createElement('div'); p.className='sw-empty'; p.textContent = g && g.status==='error' ? 'This source failed to load.' : (g && g.status==='loading' ? 'Loading…' : text); el.appendChild(p); }
+  return {f, sign, pill, rows, byKey, one, tip, showTip, emptyBox, decisionCls, statusCls, isNum};
+})();
+</script>
+
+<script>
+const R2 = (v) => Math.round(v*100)/100;
+dash.calc('buy_count', {title:'BUY candidates', description:'Count of opportunity rows labelled BUY CANDIDATE.', inputs:['opps'],
+  fn: (opps) => opps.filter(r => (r.decision || r.label) === 'BUY CANDIDATE').length});
+dash.calc('opps_view', {title:'Opportunities (display)', description:'Opportunity rows as the table shows them: decision = decision or label; LTP = ltp or daily close; why = note or reason plus trigger; grade = grade or screen score.', inputs:['opps'],
+  fn: (o) => o.map(r => ({signal_id: r.signal_id || r.symbol, symbol: r.symbol, decision: r.decision || r.label || null, setup: r.setup || null, ltp: r.ltp ?? r.close ?? null, price_ts: r.price_ts || null,
+    entry_lo: r.entry_lo ?? null, entry_hi: r.entry_hi ?? null, stop: r.stop ?? null, t1: r.t1 ?? null, t2: r.t2 ?? null, t3: r.t3 ?? null, qty: r.qty ?? null, invest: r.invest ?? null, charges: r.charges ?? null,
+    risk_inr: r.risk_inr ?? null, reward_t2: r.reward_t2 ?? null, rr_t2: r.rr_t2 ?? null, grade: r.grade || (r.score !== undefined && r.score !== null ? 'Score ' + r.score : null),
+    note: r.note || [r.reason, r.trigger ? 'Trigger: ' + r.trigger : null].filter(Boolean).join(' · ') || null}))});
+dash.calc('events_view', {title:'Events (display)', description:'Event rows: scope = scope or detail; risk = risk or status.', inputs:['events'],
+  fn: (e) => e.map(r => ({date: r.date, event: r.event, scope: r.scope || r.detail || null, risk: r.risk || r.status || null}))});
+dash.calc('orders_view', {title:'Orders (display)', description:'Order rows: scope = scope or classification; out of scope when it says OUT OF SCOPE.', inputs:['orders'],
+  fn: (o) => o.map(r => ({...r, scope: r.scope || r.classification || null, status_message: r.status_message || null, oos: String(r.scope || r.classification || '').startsWith('OUT OF SCOPE')}))});
+dash.calc('news_view', {title:'News (display)', description:'News rows: published = ISO time in IST or the run\'s text; source = source or publisher; impact = sentiment or impact.', inputs:['news'],
+  fn: (n) => n.map(r => ({published: r.ts ? window.SW.f.ts(r.ts) : (r.published_ist || r.published || null), company: r.company || null, category: r.category || null, headline: r.headline,
+    source: r.source || r.publisher || null, url: r.url || null, impact: r.sentiment || r.impact || null, status: r.status || null, priced_in: r.priced_in ?? null}))});
+dash.calc('noplan_count', {title:'Holdings with no confirmed stop', description:'In-scope holdings (label not OUT OF SCOPE) with no AI stop and no confirmed broker stop (broker_stop NONE or UNKNOWN).', inputs:['risk'],
+  fn: (risk) => risk.filter(r => r.label !== 'OUT OF SCOPE' && (r.ai_stop === null || r.ai_stop === undefined) && (r.broker_stop === 'NONE' || String(r.broker_stop || '').startsWith('UNKNOWN'))).length});
+dash.calc('holdings_calc', {title:'Holding allocation', description:'Allocation = holding value ÷ total value of in-scope equity holdings. Out-of-scope holdings get no allocation.', inputs:['holdings'],
+  fn: (h) => { const tv = d3.sum(h.filter(x=>x.in_scope), x=>+x.value); return h.map(x => ({symbol:x.symbol, alloc_pct: x.in_scope && tv ? Math.round(x.value/tv*1000)/10 : null})); }});
+dash.calc('portfolio_totals', {title:'Portfolio totals', description:'Sums of broker-reported invested, value and unrealised P&L over in-scope equity holdings; out-of-scope value summed separately.', inputs:['holdings'],
+  fn: (h) => { const i=h.filter(x=>x.in_scope), o=h.filter(x=>!x.in_scope); const inv=R2(d3.sum(i,x=>+x.invested)), val=R2(d3.sum(i,x=>+x.value));
+    return [{invested:inv, value:val, unrealised:R2(d3.sum(i,x=>+x.unrealised)), unrealised_pct: inv ? (R2((val/inv-1)*100) + '% on invested') : null, oos_value:R2(d3.sum(o,x=>+x.value)), count_label: i.length + ' / ' + h.length}]; }});
+dash.calc('sector_exposure', {title:'Industry exposure', description:'Value of in-scope holdings by NIFTY 500 industry, as % of in-scope value.', inputs:['holdings'],
+  fn: (h) => { const i=h.filter(x=>x.in_scope); const tv=d3.sum(i,x=>+x.value); if(!tv) return [];
+    return Array.from(d3.rollup(i, v=>d3.sum(v,x=>+x.value), x=>x.sector), ([sector,v]) => ({sector, value:R2(v), pct:Math.round(v/tv*1000)/10})).sort((a,b)=>b.pct-a.pct); }});
+dash.calc('perf_summary', {title:'Performance summary', description:'Win rate, expectancy, profit factor and max drawdown over closed journal trades; INSUFFICIENT SAMPLE below 30 trades.', inputs:['trades'],
+  fn: (t) => { const n=t.length; if(!n) return [{trades:0, state:'INSUFFICIENT SAMPLE (0 of 30 needed)', win_rate:null, expectancy:null, profit_factor:null, max_dd:null}];
+    const w=t.filter(x=>+x.net_pnl>0), gw=d3.sum(w,x=>+x.net_pnl), gl=-d3.sum(t.filter(x=>+x.net_pnl<=0),x=>+x.net_pnl); let eq=0,pk=0,dd=0;
+    t.slice().sort((a,b)=>a.exit_date<b.exit_date?-1:1).forEach(x=>{eq+=+x.net_pnl; pk=Math.max(pk,eq); dd=Math.min(dd,eq-pk);});
+    return [{trades:n, state: n<30 ? 'INSUFFICIENT SAMPLE ('+n+' of 30 needed)' : 'OK', win_rate:Math.round(w.length/n*1000)/10, expectancy:R2((gw-gl)/n), profit_factor: gl ? R2(gw/gl) : null, max_dd:R2(dd)}]; }});
+dash.calc('equity_curve', {title:'Equity curve', description:'Running sum of net P&L by exit date.', inputs:['trades'],
+  fn: (t) => { let eq=0; return t.slice().sort((a,b)=>a.exit_date<b.exit_date?-1:1).map(x=>{eq+=+x.net_pnl; return {trade_id:x.trade_id, exit_date:x.exit_date, symbol:x.symbol, pnl:+x.net_pnl, cum_pnl:R2(eq)};}); }});
+</script>
+
+<script>
+const {f} = window.SW; const S = window.SW, P = (map) => (v) => map[v] || 'mut';
+const scalar = (id, fmt) => el => { const g=dash.data(id); el.classList.toggle('dash-skeleton', g.status==='loading'); el.textContent = g.status==='ok' && g.data!==null && g.data!==undefined ? (fmt||f.txt)(g.data) : '—'; };
+dash.draw('asof', el => S.one(el,'market','as_of',f.ts));
+dash.draw('t-regime', el => S.one(el,'market','regime'));
+dash.draw('t-vix', el => S.one(el,'market','vix',f.num));
+dash.draw('t-buy', scalar('buy_count', f.int));
+dash.draw('t-noplan', scalar('noplan_count', f.int));
+dash.draw('k-regime', el => S.one(el,'market','regime'));
+dash.draw('k-trend', el => S.one(el,'market','nifty_trend'));
+dash.draw('k-basis', el => { const v=S.one(el,'market','regime_basis'); if (v) el.textContent = 'Regime basis: ' + v; });
+dash.draw('k-breadth', el => S.one(el,'market','breadth_status'));
+dash.draw('k-ad', el => { const g=dash.data('market'); el.classList.toggle('dash-skeleton', g.status==='loading');
+  const r = g.status==='ok' && g.data.length ? g.data[0] : null; el.textContent = r && S.isNum(r.advances) && S.isNum(r.declines) ? f.int(r.advances)+' / '+f.int(r.declines) : '—'; });
+dash.draw('banner-asof', el => S.one(el,'market','as_of',f.ts));
+dash.draw('banner-label', el => S.one(el,'market','data_label'));
+dash.draw('k-vix', el => S.one(el,'market','vix',f.num));
+dash.draw('k-nifty', el => S.one(el,'indices','last',f.num));
+dash.draw('k-nifty-chg', el => { const v=S.one(el,'indices','chg_pct',f.pct); el.className=S.sign(v); });
+dash.draw('k-vix-band', el => { const g=dash.data('market'); el.classList.toggle('dash-skeleton', g.status==='loading');
+  if (g.status!=='ok'||!g.data.length||!S.isNum(g.data[0].vix)){el.textContent='—';return;} const v=+g.data[0].vix;
+  el.replaceChildren(S.pill(v>25?'High risk (>25)':v>20?'Caution (>20)':'Normal (≤20)', v>25?'bad':v>20?'warn':'ok')); });
+['invested','value','oos_value'].forEach(k => dash.draw(k==='oos_value'?'p-oos':'p-'+k, el => S.one(el,'portfolio_totals',k,f.inr)));
+dash.draw('p-upl', el => { const v=S.one(el,'portfolio_totals','unrealised',f.inr); el.classList.remove('pos','neg'); el.classList.add(S.sign(v)); });
+dash.draw('p-uplpct', el => S.one(el,'portfolio_totals','unrealised_pct'));
+dash.draw('p-count', el => S.one(el,'portfolio_totals','count_label'));
+dash.draw('g-n', el => S.one(el,'perf_summary','trades',f.int));
+dash.draw('g-state', el => S.one(el,'perf_summary','state'));
+dash.draw('g-win', el => S.one(el,'perf_summary','win_rate',v=>S.isNum(v)?(+v).toFixed(1)+'%':'—'));
+dash.draw('g-exp', el => S.one(el,'perf_summary','expectancy',f.inr));
+dash.draw('g-pf', el => S.one(el,'perf_summary','profit_factor',f.num));
+dash.draw('g-dd', el => S.one(el,'perf_summary','max_dd',f.inr0));
+
+dash.draw('indices-body', tb => S.rows(tb,'indices','index',[{f:'index'},{f:'last',fmt:f.num,n:1},{f:'chg_pct',fmt:f.pct,n:1,signed:1},{f:'chg_1w_pct',fmt:f.pct,n:1,signed:1},{f:'trend',pill:P(S.statusCls)}]));
+dash.draw('events-body', tb => S.rows(tb,'events_view','event',[{f:'date',fmt:f.date},{f:'event'},{f:'scope',wrap:1},{f:'risk',pill:P(S.statusCls)}],{empty:'No events recorded by the latest run. Do not read this as “no events”.'}));
+dash.draw('opps-body', tb => S.rows(tb,'opps_view','signal_id',[{f:'signal_id'},{f:'symbol'},{f:'decision',pill:P(S.decisionCls)},{f:'setup'},{f:'ltp',fmt:f.num,n:1},{f:'price_ts',fmt:f.ts},{f:'entry_lo',fmt:f.num,n:1},{f:'entry_hi',fmt:f.num,n:1},{f:'stop',fmt:f.num,n:1},{f:'t1',fmt:f.num,n:1},{f:'t2',fmt:f.num,n:1},{f:'t3',fmt:f.num,n:1},{f:'qty',fmt:f.int,n:1},{f:'invest',fmt:f.inr,n:1},{f:'charges',fmt:f.inr,n:1},{f:'risk_inr',fmt:f.inr,n:1},{f:'reward_t2',fmt:f.inr,n:1},{f:'rr_t2',fmt:f.num,n:1},{f:'grade'},{f:'note',wrap:1}],{empty:'NO TRADE: the latest run recorded no candidates. Check H · Data Quality for screening coverage.'}));
+dash.draw('orders-body', tb => S.rows(tb,'orders_view','order_id',[{f:'order_id'},{f:'symbol'},{f:'exchange'},{f:'product'},{f:'txn'},{f:'qty',fmt:f.int,n:1},{f:'filled',fmt:f.int,n:1},{f:'pending',fmt:f.int,n:1},{f:'avg_price',fmt:f.num,n:1},{f:'status',pill:P(S.statusCls)},{f:'order_ts',fmt:f.ts},{f:'scope'},{f:'status_message',wrap:1}],{empty:'No orders today.', rowCls:r=> r.oos ? 'oos' : ''}));
+dash.draw('holdings-body', tb => { const c=S.byKey('holdings_calc','symbol');
+  S.rows(tb,'holdings','symbol',[{f:'symbol'},{f:'exchange'},{f:'kind'},{f:'sector'},{f:'qty',fmt:f.int,n:1},{f:'avg',fmt:f.num,n:1},{f:'ltp',fmt:f.num,n:1},{f:'value',fmt:f.inr,n:1},{f:'unrealised',fmt:f.inr,n:1,signed:1},{f:'unrealised_pct',fmt:f.pct,n:1,signed:1},{f:'alloc_pct',calc:1,fmt:(v)=>S.isNum(v)?(+v).toFixed(1):'—',n:1}],{extra:r=>c[r.symbol], rowCls:r=>r.in_scope?'':'oos', empty:'No holdings.'}); });
+dash.draw('risk-body', tb => S.rows(tb,'risk','symbol',[{f:'symbol'},{f:'avg',fmt:f.num,n:1},{f:'ltp',fmt:f.num,n:1},{f:'ai_stop',fmt:f.num,n:1},{f:'broker_stop',pill:(v)=> String(v||'').startsWith('UNKNOWN') ? 'warn' : (S.statusCls[v]||'mut')},{f:'t1',fmt:f.num,n:1},{f:'t2',fmt:f.num,n:1},{f:'t3',fmt:f.num,n:1},{f:'label',pill:P(S.decisionCls)},{f:'alert',wrap:1}],{empty:'No in-scope holdings.'}));
+dash.draw('news-body', tb => S.rows(tb,'news_view','headline',[{f:'published',wrap:1},{f:'company'},{f:'category'},{f:'headline',wrap:1},{f:'source'},{f:'impact',wrap:1},{f:'status'},{f:'priced_in'}],{empty:'No news recorded by the latest run. No headlines were fetched, so none are shown.'}));
+
+dash.draw('dq-cards', el => { const g=dash.data('dq'); el.replaceChildren();
+  if (g.status!=='ok' || !g.data.length) return S.emptyBox(el, g, 'No data-quality checks recorded.');
+  g.data.forEach((r,i) => { const c=document.createElement('div'); c.className='sw-card';
+    const k=document.createElement('div'); k.className='k'; k.textContent=r.check;
+    const s=document.createElement('div'); s.className='s'; const dt=document.createElement('span'); dt.className='dot '+r.severity; s.appendChild(dt);
+    const st=document.createElement('span'); st.textContent=r.status; st.dataset.source='dq'; st.dataset.field='status'; st.dataset.row=String(i); s.appendChild(st);
+    const v=document.createElement('div'); v.className='v'; v.textContent=r.value; c.append(k,s,v); el.appendChild(c); }); });
+
+dash.draw('sector-chart', el => {
+  const g=dash.data('sectors'); if (g.status!=='ok'||!g.data.length) return S.emptyBox(el,g,'No sector data in this snapshot.');
+  const data=g.data.slice().sort((a,b)=>b.chg_1d_pct-a.chg_1d_pct);
+  el.replaceChildren(); const W=el.clientWidth||360, rowH=22, H=data.length*rowH+10;
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','Sector index 1-day change, strongest to weakest');
+  const lw=Math.min(W*0.42, 150); const ext=d3.max(data,d=>Math.abs(d.chg_1d_pct))||1; const x=d3.scaleLinear().domain([-ext,ext]).range([lw+34, W-44]);
+  const tip=S.tip(el);
+  data.forEach((d,i)=>{ const y=i*rowH+5;
+    svg.append('text').attr('x',0).attr('y',y+rowH/2+4).text(d.sector);
+    svg.append('rect').attr('x',Math.min(x(0),x(d.chg_1d_pct))).attr('y',y+4).attr('height',rowH-8).attr('width',Math.max(1,Math.abs(x(d.chg_1d_pct)-x(0)))).attr('rx',2)
+      .style('fill', d.chg_1d_pct>=0?'var(--color-ok)':'var(--color-bad)')
+      .on('pointermove',ev=>S.showTip(el,tip,[d.sector,'Last '+f.num(d.last),'1D: '+f.pct(d.chg_1d_pct)+'%','vs NIFTY 500: '+f.pct(d.rs_vs_n500)+' pts'],ev)).on('pointerleave',()=>tip.hidden=true);
+    svg.append('text').attr('x', d.chg_1d_pct>=0 ? x(d.chg_1d_pct)+4 : x(d.chg_1d_pct)-4).attr('text-anchor', d.chg_1d_pct>=0?'start':'end').attr('y',y+rowH/2+4).text(f.pct(d.chg_1d_pct));
+  });
+  svg.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',0).attr('y2',H).style('stroke','var(--cds-chart-reference)');
+});
+
+dash.draw('exposure-chart', el => {
+  const g=dash.data('sector_exposure'); if (g.status!=='ok'||!g.data||!g.data.length) return S.emptyBox(el,g,'No in-scope holdings.');
+  el.replaceChildren(); const data=g.data, W=el.clientWidth||360, rowH=24, H=data.length*rowH+6;
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','Industry exposure as a share of in-scope equity value');
+  const lw=Math.min(W*0.45,190), x=d3.scaleLinear().domain([0,100]).range([lw, W-50]); const tip=S.tip(el);
+  data.forEach((d,i)=>{ const y=i*rowH+3;
+    svg.append('text').attr('x',0).attr('y',y+rowH/2+4).text(d.sector.length>30?d.sector.slice(0,29)+'…':d.sector);
+    svg.append('rect').attr('x',lw).attr('y',y+5).attr('height',rowH-10).attr('width',x(100)-lw).attr('rx',2).style('fill','var(--cds-chart-muted)').style('opacity',.25);
+    svg.append('rect').attr('x',lw).attr('y',y+5).attr('height',rowH-10).attr('width',Math.max(1,x(d.pct)-lw)).attr('rx',2).style('fill', d.pct>40?'var(--cds-chart-status-critical)':dash.colors[0])
+      .on('pointermove',ev=>S.showTip(el,tip,[d.sector, f.inr(d.value), d.pct.toFixed(1)+'% of equity value'],ev)).on('pointerleave',()=>tip.hidden=true);
+    svg.append('text').attr('x',x(d.pct)+4).attr('y',y+rowH/2+4).text(d.pct.toFixed(1)+'%');
+  });
+});
+
+dash.draw('ladder-chart', el => {
+  const g=dash.data('risk'); if (g.status!=='ok') return S.emptyBox(el,g,'');
+  const data=(g.data||[]).filter(r=>S.isNum(r.ai_stop)&&S.isNum(r.t1)&&S.isNum(r.t2)&&S.isNum(r.t3)&&S.isNum(r.avg)&&S.isNum(r.ltp));
+  if (!data.length) return S.emptyBox(el,g,'No holding has an AI swing plan (stop and targets) on record yet, so there is nothing to place on a stop-to-target ladder. Plans are added when a holding is reviewed by the risk skill.');
+  el.replaceChildren(); const rows=data.map(r=>({...r, p:(v)=>(v/r.avg-1)*100})), W=el.clientWidth||360, rowH=34, H=rows.length*rowH+26;
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','Holdings: latest price between AI stop and targets, in percent from average entry');
+  const lo=d3.min(rows,d=>Math.min(d.p(d.ai_stop),d.p(d.ltp))), hi=d3.max(rows,d=>Math.max(d.p(d.t3),d.p(d.ltp)));
+  const lw=92, x=d3.scaleLinear().domain([Math.floor(lo)-1, Math.ceil(hi)+1]).range([lw, W-12]); const tip=S.tip(el);
+  const ax=svg.append('g').attr('transform',`translate(0,${H-20})`).call(d3.axisBottom(x).ticks(Math.max(3,Math.floor((W-lw)/70))).tickFormat(v=>v+'%'));
+  ax.selectAll('line,path').style('stroke','var(--cds-chart-axis)');
+  svg.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',0).attr('y2',H-20).style('stroke','var(--cds-chart-reference)').style('stroke-dasharray','3 3');
+  rows.forEach((d,i)=>{ const y=i*rowH+rowH/2;
+    svg.append('text').attr('x',0).attr('y',y+4).text(d.symbol);
+    svg.append('line').attr('x1',x(d.p(d.ai_stop))).attr('x2',x(d.p(d.t3))).attr('y1',y).attr('y2',y).style('stroke','var(--cds-chart-muted)').style('stroke-width',6).style('stroke-linecap','round');
+    svg.append('line').attr('x1',x(d.p(d.ai_stop))).attr('x2',x(d.p(d.ai_stop))).attr('y1',y-8).attr('y2',y+8).style('stroke','var(--color-bad)').style('stroke-width',2);
+    [d.t1,d.t2,d.t3].forEach(t=>svg.append('line').attr('x1',x(d.p(t))).attr('x2',x(d.p(t))).attr('y1',y-6).attr('y2',y+6).style('stroke','var(--color-ok)').style('stroke-width',2));
+    svg.append('circle').attr('cx',x(d.p(d.ltp))).attr('cy',y).attr('r',6).style('fill',dash.colors[0]).style('stroke','var(--color-bg)').style('stroke-width',2);
+    svg.append('rect').attr('x',lw).attr('y',y-rowH/2).attr('width',W-lw).attr('height',rowH).style('fill','transparent')
+      .on('pointermove',ev=>S.showTip(el,tip,[d.symbol,'LTP '+f.num(d.ltp)+' · avg '+f.num(d.avg),'AI stop '+f.num(d.ai_stop),'T1 '+f.num(d.t1)+' · T2 '+f.num(d.t2)+' · T3 '+f.num(d.t3),'Broker stop: '+d.broker_stop,'Label: '+d.label],ev)).on('pointerleave',()=>tip.hidden=true);
+  });
+});
+
+dash.draw('equity-chart', el => {
+  const g=dash.data('equity_curve'); if (g.status!=='ok'||!g.data||!g.data.length) return S.emptyBox(el,g,'No closed trades in the journal yet. The curve appears once trades are recorded from broker-confirmed fills.');
+  el.replaceChildren(); const data=g.data.map(d=>({...d, t:new Date(d.exit_date+'T00:00:00Z')})), W=el.clientWidth||360, H=230, m={t:10,r:14,b:24,l:56};
+  const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H).attr('role','img').attr('aria-label','Cumulative net profit and loss');
+  const x=d3.scaleUtc().domain(d3.extent(data,d=>d.t)).range([m.l,W-m.r]);
+  const y=d3.scaleLinear().domain([Math.min(0,d3.min(data,d=>d.cum_pnl)), Math.max(0,d3.max(data,d=>d.cum_pnl))]).nice().range([H-m.b,m.t]);
+  const gy=svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(v=>'₹'+d3.format(',')(v)));
+  gy.selectAll('line').style('stroke','var(--cds-chart-grid)'); gy.select('.domain').remove();
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(Math.max(2,Math.floor(W/110))).tickFormat(d3.utcFormat('%d %b'))).selectAll('line,path').style('stroke','var(--cds-chart-axis)');
+  svg.append('path').datum(data).attr('d',d3.line().x(d=>x(d.t)).y(d=>y(d.cum_pnl))).style('fill','none').style('stroke',dash.colors[0]).style('stroke-width',2);
+});
+</script>
