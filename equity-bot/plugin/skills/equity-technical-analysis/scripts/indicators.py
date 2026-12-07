@@ -3,6 +3,8 @@
 Input JSON on stdin:
   {"symbol": "NSE:XYZ", "candles": [[date, o, h, l, c, v], ...]   # Kite historical day rows, oldest first
    "benchmark": [[date, o, h, l, c, v], ...] (optional, e.g. NSE:NIFTY 500 day candles)
+   "sector_benchmark": [[...]] (optional, the stock's sector index day candles, e.g. NSE:NIFTY IT)
+   "sector_benchmark_id": "NSE:NIFTY IT" (optional label)
    "quote_last_price": float (optional, to cross-check the last candle)}
 Every output value is CALCULATED from the supplied candles. Nothing is fetched here.
 """
@@ -142,14 +144,26 @@ def analyse(inp):
         "return_60d_pct": round((c[-1] / c[-61] - 1) * 100, 2) if len(c) > 61 else None,
         "prior_20d_high": max(h[-21:-1]), "prior_20d_low": min(l[-21:-1]),
     }
-    if inp.get("benchmark"):
-        b = {str(r[0])[:10]: float(r[4]) for r in inp["benchmark"]}
+    for bkey, label in (("benchmark", "benchmark"), ("sector_benchmark", "sector")):
+        if not inp.get(bkey):
+            continue
+        b = {str(r[0])[:10]: float(r[4]) for r in inp[bkey]}
         common = [i for i, dd in enumerate(d) if dd in b]
         if len(common) > 61:
-            def rel(n):
+            def rel(n, b=b, common=common):
                 i0, i1 = common[-n-1], common[-1]
                 return round(((c[i1] / c[i0]) / (b[d[i1]] / b[d[i0]]) - 1) * 100, 2)
-            extra["rs_vs_benchmark_20d_pct"] = rel(20); extra["rs_vs_benchmark_60d_pct"] = rel(60)
+            extra[f"rs_vs_{label}_20d_pct"] = rel(20); extra[f"rs_vs_{label}_60d_pct"] = rel(60)
+        else:
+            extra[f"rs_vs_{label}_note"] = f"UNAVAILABLE: only {len(common)} common sessions (need > 61)"
+    if inp.get("sector_benchmark_id"):
+        extra["sector_benchmark_id"] = inp["sector_benchmark_id"]
+    gaps = [(d[i], round((o[i] / c[i-1] - 1) * 100, 2)) for i in range(max(1, len(c) - 60), len(c))]
+    if gaps:
+        worst = min(gaps, key=lambda g: g[1])
+        extra["largest_gap_down_60d"] = {"date": worst[0], "pct": worst[1]}
+    if daily.get("atr14"):
+        extra["atr14_pct"] = round(daily["atr14"] / c[-1] * 100, 2)
     q = inp.get("quote_last_price")
     if q is not None:
         extra["last_close_vs_quote_diff_pct"] = round((c[-1] / float(q) - 1) * 100, 3)

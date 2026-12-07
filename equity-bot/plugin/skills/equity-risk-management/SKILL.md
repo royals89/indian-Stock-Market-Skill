@@ -22,7 +22,9 @@ Run `python3 -I scripts/eq_calc.py` with JSON `{entry, stop_loss, targets:[t1,t2
 - Per target: gross, charges, net profit, net R:R = net profit / maximum planned loss.
 - Remaining allocation = 10,000 − investment − buy charges.
 Additional checks (here, not in the script):
-- Concentration: open research positions < `max_open_research_positions`; same sector < `max_per_sector`.
+- Concentration: open research positions < `max_open_research_positions`; same sector < `max_per_sector`. Also count ACTUAL in-scope holdings from `zerodha-readonly-monitor` (sector exposure % of holdings value) and warn when a new idea adds to a sector already ≥ 25% of holdings value.
+- Display planned loss in ₹ and as % of the ₹10,000 allocation (e.g. ₹600.79 = 6.0% of allocation). This is not a risk-per-trade rule; none is configured.
+- Never suggest averaging down. Adding to a losing holding is outside the bot's scope.
 - Liquidity/slippage: qty ≤ 1% of 20D average daily volume; spread ≤ `max_spread_pct`; note expected slippage = half spread.
 - Overnight gap risk: report ATR14% and the largest gap-down in the last 60 sessions; state that loss can exceed the plan on a gap.
 - Earnings/corporate event inside holding horizon → REJECT (blackout) or WATCHLIST.
@@ -49,3 +51,9 @@ Missing entry/SL/targets → REJECT "inputs missing". Script error → REJECT an
 
 ## Dependencies
 Upstream `equity-technical-analysis`, `financial-news-intelligence`; downstream `equity-signal-validation`.
+
+## Holding-level risk (existing positions)
+For each in-scope holding: broker average entry (BROKER-CONFIRMED), AI-suggested stop and targets (from the journal PLAN or a fresh structure calculation with evidence), distance to stop/targets %, ₹ at risk to the AI stop, broker-side protective order (real SL/GTT or NONE). Labels: HOLD / MONITOR, REDUCE RISK REVIEW REQUIRED (within 1×ATR or 2% of stop, event inside 5 sessions, regime HIGH_VOLATILITY), EXIT REVIEW REQUIRED (stop breached on close, invalidation met). Stale price → no new levels.
+
+## Validation tests
+`tests/test_equity_calc.py` (38 checks: sizing, charges, ₹10,000 cap, whole shares, stop/R:R rejects) and `tests/test_v12.py` (holding risk labels, % of allocation).

@@ -1,2 +1,35 @@
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Built plugin packages (build from equity-bot/plugin/)
+*.plugin
+
+# PUBLIC REPO: never commit account data, runtime output or secrets
+# Broker snapshots, holdings, orders, positions, P&L
+broker-snapshots/
+dryrun-inputs/
+**/holdings*.json
+**/orders*.json
+**/positions*.json
+# Dashboard data and screening panel
+dashboard/
+equity-bot/data/
+*.csv.bak
+!equity-bot/plugin/skills/**/references/*.csv
+# Signal log, trade journal, run reports, audit backups
+equity-bot/signals/*.jsonl
+archive/fo-signals/*.jsonl
+journal/
+reports/
+audit/
+*.bak
+# Credentials and tokens
+.env
+.env.*
+*.pem
+*.key
+*token*
+*secret*
+credentials*.json

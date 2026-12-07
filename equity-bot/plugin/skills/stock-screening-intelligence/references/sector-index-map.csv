@@ -1,0 +1,22 @@
+# SOURCE: Kite MCP ltp on 2026-12-07 before 15:31 IST (in session) confirmed each index symbol + instrument_token. match=DIRECT (sector index) or PROXY (closest broad index; disclose). Missing on Kite: NIFTY POWER, NIFTY TELECOM, NIFTY CONSTRUCTION, NIFTY TEXTILES.
+industry,sector_index,instrument_token,match
+Automobile and Auto Components,NSE:NIFTY AUTO,263433,DIRECT
+Capital Goods,NSE:NIFTY INDIA MFG,291081,PROXY
+Chemicals,NSE:NIFTY CHEMICALS,420105,DIRECT
+Construction,NSE:NIFTY INFRA,261385,PROXY
+Construction Materials,NSE:NIFTY COMMODITIES,257289,PROXY
+Consumer Durables,NSE:NIFTY CONSR DURBL,288777,DIRECT
+Consumer Services,NSE:NIFTY CONSUMPTION,257545,PROXY
+Diversified,NSE:NIFTY 500,268041,PROXY
+Fast Moving Consumer Goods,NSE:NIFTY FMCG,261897,DIRECT
+Financial Services,NSE:NIFTY FIN SERVICE,257801,DIRECT
+Healthcare,NSE:NIFTY HEALTHCARE,288521,DIRECT
+Information Technology,NSE:NIFTY IT,259849,DIRECT
+Media Entertainment & Publication,NSE:NIFTY MEDIA,263945,DIRECT
+Metals & Mining,NSE:NIFTY METAL,263689,DIRECT
+Oil Gas & Consumable Fuels,NSE:NIFTY OIL AND GAS,289033,DIRECT
+Power,NSE:NIFTY ENERGY,261641,PROXY
+Realty,NSE:NIFTY REALTY,261129,DIRECT
+Services,NSE:NIFTY SERV SECTOR,263177,DIRECT
+Telecommunication,NSE:NIFTY SERV SECTOR,263177,PROXY
+Textiles,NSE:NIFTY 500,268041,PROXY

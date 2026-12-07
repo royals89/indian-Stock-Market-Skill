@@ -1,6 +1,6 @@
 ---
 name: equity-signal-validation
-description: Independent 14-point validation gate for every Indian cash-equity swing recommendation before release — correct NSE/BSE equity instrument, valid session, verified current price, data timestamp/freshness, liquidity, weekly trend, daily setup, technical evidence, fundamental and news checks, entry/stop consistency, targets and risk/reward, Rs 10,000 allocation, whole-share quantity, event and overnight risk. Use whenever the equity bot is about to publish a BUY/SELL(EXIT)/WATCHLIST, or the user asks "validate this swing trade", "is this setup valid". Any critical failure returns NO TRADE with reasons.
+description: Independent 14-point validation gate for every Indian cash-equity swing recommendation before release — correct NSE/BSE equity instrument, valid session, verified current price, data timestamp/freshness, liquidity, weekly trend, daily setup, technical evidence, fundamental and news checks, entry/stop consistency, targets and risk/reward, Rs 10,000 allocation, whole-share quantity, event and overnight risk. Use whenever the equity bot is about to publish a BUY CANDIDATE, WAIT FOR CONFIRMATION, WATCHLIST or EXIT REVIEW label, or the user asks "validate this swing trade", "is this setup valid". Any critical failure returns NO TRADE with reasons. Strategy statistics and backtests belong to swing-trade-performance-analytics.
 ---
 
 # Equity signal validation
@@ -35,11 +35,20 @@ Re-fetch quote and instrument data, re-run `eq_calc.py`, then evaluate the 14 ch
 | 13 | Whole shares | integer qty ≥ 1 equal to eq_calc output |
 | 14 | Event/overnight risk | no results/ex-date within blackout; regime gate passed; VIX rule; gap risk stated; no duplicate open position |
 
-WATCHLIST may be released with failed checks 2/7 (trigger not yet met) if all data checks (1, 3, 4, 5) pass and failures are listed. EXIT notes need checks 1, 3, 4 only.
+Label mapping (8 research labels APPROVED 07 Dec 2026):
+| Label | Rule |
+|---|---|
+| BUY CANDIDATE | 14/14 pass (replaces "BUY") |
+| WAIT FOR CONFIRMATION | setup matched and data checks 1, 3, 4, 5 pass, but the confirming daily close/trigger is pending (check 2 or 7), or an exceptional setup in a BEARISH regime |
+| WATCHLIST | data checks pass; one or more of 6–11 fail but the setup may form; trigger listed |
+| AVOID | fundamentals RED_FLAG, confirmed negative news, breakdown (strategy 7), suspicious price/volume or illiquid |
+| NO TRADE | default; any data check fails or nothing matches |
+| HOLD / MONITOR, REDUCE RISK REVIEW REQUIRED, EXIT REVIEW REQUIRED | holdings only; need checks 1, 3, 4 (EXIT REVIEW replaces "EXIT note") |
+Signal quality fields recorded for later analytics: strategy, regime, sector, checks passed, evidence grade (A = ≥ 4 independent confirmations, B = 3, C = fewer → cannot be BUY CANDIDATE).
 
 ## Output format
 ```
-VALIDATION <signal_id>: VALIDATED 14/14 | REJECTED → NO TRADE
+VALIDATION <signal_id>: BUY CANDIDATE 14/14 | <label> (failed: …) | evidence grade A/B/C
 # | check | PASS/FAIL | evidence (value, source, timestamp)
 ```
 
@@ -54,3 +63,6 @@ Cannot re-fetch quote → checks 3/4 FAIL → NO TRADE. eq_calc error → checks
 
 ## Dependencies
 Last gate before output; consumes all other specialist skills; reports to `indian-equity-market-intelligence`.
+
+## Validation tests
+`tests/test_equity_calc.py` (freshness, allocation, whole shares, R:R) and `tests/test_v12.py` (label mapping).

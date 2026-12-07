@@ -1,7 +1,20 @@
 {
   "name": "indian-equity-swing-intel",
-  "version": "1.1.0",
-  "description": "INDIAN EQUITY SWING TRADING INTELLIGENCE BOT: research-only NSE/BSE cash-equity swing analysis (2-30 sessions) using the official Zerodha Kite MCP for read-only market data. Eight skills: orchestration, market analysis, stock screening, technical analysis, fundamental analysis, news, risk management, signal validation. Max Rs 10,000 per BUY. No F&O, no intraday, no short selling, never places orders.",
-  "author": { "name": "Ranjith" },
-  "keywords": ["nse", "bse", "equity", "swing-trading", "zerodha", "kite", "research", "alerts"]
+  "version": "1.2.0",
+  "description": "INDIAN EQUITY SWING TRADING INTELLIGENCE BOT + Zerodha read-only portfolio monitor: research-only NSE/BSE cash-equity swing analysis (2-30 sessions) using the official Zerodha Kite MCP read modes. Twelve skills: orchestration, market analysis, screening, technical, fundamental, news, risk, signal validation, Zerodha read-only monitor, trade journal, market-data quality, performance analytics. Max Rs 10,000 per BUY CANDIDATE. No F&O, no intraday, no short selling, never places orders.",
+  "author": {
+    "name": "Ranjith"
+  },
+  "keywords": [
+    "nse",
+    "bse",
+    "equity",
+    "swing-trading",
+    "zerodha",
+    "kite",
+    "research",
+    "alerts",
+    "portfolio",
+    "journal"
+  ]
 }

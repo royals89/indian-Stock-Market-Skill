@@ -17,11 +17,17 @@ Kite `market` ohlc/quote (stage A), `historical` day (stage B), `search` get_by_
 ## Methodology
 **Universe filter (static):** series EQ only (drop RR/IV/BE/SM unless user asks; BE = trade-for-trade → excluded by default), symbols in the CSV or user list.
 
-**Stage A — one `ohlc` call (≤ 500 symbols, POST_MARKET):** compute for each: day % change vs ohlc.close, close position in day range, price ≥ `min_price`. Keep the top `screen_top_n` (25) by a stated composite: day change rank + close-in-range rank + sector rank (from market analysis). Also keep any open tracked/watchlist names.
+**Stage A — full NIFTY 500 (method APPROVED 07 Dec 2026), script `scripts/screen_universe.py`:**
+1. One `ohlc` call for all universe symbols + `NSE:NIFTY 500` (POST_MARKET, after 15:30). Write the output verbatim to JSON.
+2. `ingest_ohlc` appends today's closes to the EOD panel `/mnt/project-files/equity-bot/data/eod_closes.csv` (append-only; duplicates refused).
+3. Backfill: `historical` day candles (≈ 90 sessions) for the first `backfill_per_run` (40) symbols of the previous run's `backfill_queue`, each passed to `ingest_candles` (fills closes + median 20-day traded value in `data/liquidity.csv`). Coverage reaches all 500 within ~13 runs and is then maintained by step 2; liquidity is refreshed on rotation (max age 10 days).
+4. `screen` ranks every stock with: 0.4 × percentile(RS 20D vs NIFTY 500) + 0.4 × percentile(RS 60D) + 10 × close-in-day-range + 10 if sector in top third − 15 if liquidity unverified; exclusions: price < `min_price`, median TV20 < ₹20 cr. Keep top `screen_top_n` (25) + open tracked/held names.
+5. Coverage line is mandatory. If fewer than 95% of eligible stocks have 60-session RS, label the screen PARTIAL (n/500) and do not claim full NIFTY 500 coverage.
 Missing instruments are listed, never guessed.
 
-**Stage B — `quote` for the 25 + `historical` day candles (≈ 300 sessions) for the best `deep_analysis_limit` (8) by stage-A score:** run `indicators.py` and apply:
+**Stage B — `quote` for the 25 + `historical` day candles (≈ 300 sessions) for the best `deep_analysis_limit` (8) by stage-A score, plus the stock's sector-index candles (map: `references/sector-index-map.csv`):** run `market-data-quality` then `indicators.py` (with `benchmark` and `sector_benchmark`) and apply:
 - Liquidity: median traded value 20D ≥ Rs 20 cr; at market hours spread ≤ 0.15%.
+- Suspicious price/volume: volume ratio ≥ 5 with close in bottom 30% of range, or ≥ 3 consecutive circuit hits → AVOID (pump/dump risk).
 - Exclusions: price at upper/lower circuit, ASM/GSM listed (if verifiable), corporate action pending (split/bonus within validity window), results within blackout.
 - Tags: BREAKOUT_CANDIDATE (close > prior 20D high, volume ratio ≥ 1.5), PULLBACK (uptrend, near EMA20/50, RSI 40–55), RS_LEADER (RS 20D & 60D > 0, within 10% of 52W high), TREND_CONTINUATION (EMA stack, ADX ≥ 25), UNUSUAL_VOLUME (ratio ≥ 2), BREAKDOWN (close < prior 20D low with volume).
 - Score = number of satisfied tags weighted (breakout/RS 2, others 1) + sector rank bonus (top third +1). State the formula in the output.
@@ -29,7 +35,9 @@ Missing instruments are listed, never guessed.
 ## Output format
 ```
 SCREEN: universe <n> → stage A <n> → stage B <n> | data @ <ts>
-Rank | Symbol | Sector | Close | Chg% | Vol ratio | TV20 (cr) | RS20/RS60 | Tags | Score | Reason
+COVERAGE: FULL | PARTIAL (<n>/500 with 60-session RS; <n> liquidity verified)
+Rank | Symbol | Sector | Close | Chg% | Vol ratio | TV20 (cr) | RS20/RS60 vs NIFTY 500 | RS vs sector | Tags | Score | Reason
+Lists for the report/dashboard: Top 10 research candidates · Top 5 technical setups (from stage B tags/strategy match) · Top 5 fundamentally strong (after company-fundamental-analysis) · AVOID/WATCHLIST (BREAKDOWN, RED_FLAG, illiquid, suspicious price/volume) · Existing holding alerts
 Excluded: symbol – reason
 Missing data: list
 ```
@@ -42,10 +50,13 @@ Only symbols with returned Kite data appear. Every number from Kite or `indicato
 `ohlc` call fails → retry with 2 batches of 250 → still fails → screening UNAVAILABLE → NO TRADE. Historical 429 → back off; skip symbol after 3 tries. Universe file missing → stop and report "universe file missing".
 
 ## Example usage
-"Screen NIFTY 500 for swing breakouts" → ranked list of up to 8 with tags and reasons.
+"Screen NIFTY 500 for swing breakouts" → coverage line, ranked list with tags and reasons, deep analysis of up to 8.
 
 ## Dependencies
 Upstream `equity-market-analysis`; downstream `equity-technical-analysis` (shortlist). Uses `equity-technical-analysis/scripts/indicators.py`.
 
 ## Maintenance
 Refresh `nifty500.csv` after each semi-annual index rebalance (niftyindices.com IndexConstituent CSVs). Current file: 500 rows, 50 N50, 50 Next 50, retrieved 2026-12-07.
+
+## Validation tests
+`tests/test_v12.py` (mocked panel): panel ingestion and duplicate refusal, RS 20/60 calculation, liquidity exclusion, unverified-liquidity penalty, PARTIAL coverage label, backfill queue ordering.

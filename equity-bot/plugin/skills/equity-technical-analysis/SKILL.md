@@ -9,17 +9,17 @@ description: Multi-timeframe swing technical analysis for Indian cash equities f
 Confirm or reject a predefined swing setup (master `references/strategy-rules.md`) with multi-timeframe evidence and produce structure-based levels.
 
 ## Required inputs
-Symbol (`NSE:XYZ` or `BSE:XYZ`) and `instrument_token` (from `search` get_by_id); ≥ 250 daily candles (≈ 400 calendar days) from Kite `historical` interval `day`; benchmark NIFTY 500 day candles; current `quote` (last_price, timestamp).
+Symbol (`NSE:XYZ` or `BSE:XYZ`) and `instrument_token` (from `search` get_by_id); ≥ 250 daily candles (≈ 400 calendar days) from Kite `historical` interval `day`; benchmark NIFTY 500 day candles; the stock's sector-index day candles (`stock-screening-intelligence/references/sector-index-map.csv`); current `quote` (last_price, timestamp).
 
 ## Data sources
 Kite `historical` (day; optional 60minute), Kite `quote`. Everything else CALCULATED by `scripts/indicators.py`.
 
 ## Methodology
-1. Write candles verbatim to JSON; run `python3 -I scripts/indicators.py < in.json`. Check `status`=OK and `last_close_vs_quote_diff_pct` within ±0.5% (post-market) — else technicals UNAVAILABLE.
+1. Pass the raw data through `market-data-quality` first (DQ_FAIL → UNAVAILABLE). Write candles verbatim to JSON; run `python3 -I scripts/indicators.py < in.json`. Check `status`=OK and `last_close_vs_quote_diff_pct` within ±0.5% (post-market) — else technicals UNAVAILABLE.
 2. Timeframes:
    - Monthly (resampled, ~12–14 bars): direction of last 6 monthly closes and HH/HL; EMAs usually UNAVAILABLE — say so.
    - Weekly (resampled): trend label, EMA20/50, RSI, MACD, structure. **Weekly confirms direction.**
-   - Daily: trend, EMA20/50/200, RSI14, MACD(12,26,9), ADX14/±DI, ATR14, volume ratio, swing pivots. **Daily defines the setup.**
+   - Daily: trend, EMA20/50/200, RSI14, MACD(12,26,9), ADX14/±DI, ATR14 (and ATR % of price), volume ratio vs 20D average, swing pivots, largest gap-down in 60 sessions, RS vs NIFTY 500 and vs sector index (20D/60D). **Daily defines the setup.**
    - 4-hour: optional; aggregate 60-minute bars only if complete sessions are returned; label LOW reliability; never a gate.
 3. Levels: support = recent swing lows, prior breakout levels, EMA50/EMA200; resistance = swing highs, prior 20D/52W highs. Cluster levels within 1×ATR.
 4. Match strategies 1–7 in order using the exact conditions. Report which conditions passed/failed.
@@ -51,3 +51,9 @@ Fewer than 60 bars → INSUFFICIENT_HISTORY (new listings) → no BUY. Script RE
 
 ## Dependencies
 Upstream `stock-screening-intelligence`; downstream `equity-risk-management` (entry/SL/targets) and `equity-signal-validation`. Uses master `references/strategy-rules.md`.
+
+## Setup output contract
+Every setup states: setup name, evidence, entry condition, confirmation condition (completed daily close above trigger with volume ≥ 20D average unless the strategy says otherwise), invalidation condition, suggested stop-loss with calculation (structure level − 0.5 × ATR14, shown as numbers), T1/T2/T3 with basis, net R:R (from `eq_calc.py`), horizon (short/normal/extended) and data timestamp. If price/candles are stale → no fresh stop/target calculation.
+
+## Validation tests
+`tests/test_equity_calc.py` (EMA/RSI known values, OHLC reject, short history) and `tests/test_v12.py` (RS vs sector index, gap-down and ATR% fields).

@@ -20,15 +20,16 @@ Social media, Telegram/WhatsApp tips, and unnamed blogs are never sources (may b
 ## Methodology
 1. Web search/fetch per symbol: "<company> board meeting results date", "<company> announcement", plus NSE/BSE announcement pages.
 2. Macro: RBI policy dates, CPI/IIP/GDP releases, US Fed, crude, USD/INR.
-3. For each item: classify (EARNINGS, CORP_ACTION, M&A, MGMT, REGULATORY, POLICY, SECTOR, GLOBAL, MACRO), impact (POSITIVE/NEGATIVE/MIXED/UNCLEAR + one-line reason), affected stocks/sectors.
+3. For each item: classify (EARNINGS, GUIDANCE, CONTRACT, CORP_ACTION, M&A, MGMT, REGULATORY, LITIGATION, POLICY, SECTOR, GLOBAL, MACRO), impact (POSITIVE/NEGATIVE/NEUTRAL/MIXED + one-line reason), affected stocks/sectors, and "possibly priced in?" (YES if the stock moved > 1×ATR in the news direction since publication, NO if not, UNKNOWN without candles — an observation, not a forecast).
 4. Status: CONFIRMED (official source or ≥2 established outlets) / UNVERIFIED.
 5. De-duplicate by event (same event from several outlets → one item with the best source; others listed as corroboration). Drop items older than the window unless they define an ongoing risk.
-6. Event-risk flags for each symbol: results within `results_blackout_sessions`, ex-date (dividend/split/bonus) within validity, pending M&A/open offer, regulatory action.
+6. Corporate actions with ex-dates are passed to `market-data-quality` (to explain price gaps). NSE pages may return 403 from cloud runs: use web search results that link to the exchange filing and say so.
+7. Event-risk flags for each symbol (including every current holding): results within `results_blackout_sessions`, ex-date (dividend/split/bonus) within validity, pending M&A/open offer, regulatory action.
 
 ## Output format
 ```
 NEWS & EVENTS — window <dates>, searched <time IST>
-| Headline | Company | Publisher | Published (IST) | URL | Status | Impact | Affected |
+| Headline | Company | Publisher | Published (IST) | URL | Status | Impact (+/−/neutral) | Priced in? | Affected |
 Event-risk per symbol: <symbol>: results <date/source> | ex-date | other → BLACKOUT / CLEAR / UNKNOWN
 Market events today/this week: ...
 ```
@@ -44,3 +45,6 @@ Search fails → retry once with another query; still nothing → "No confirmed 
 
 ## Dependencies
 Called by the master (steps 1/8); used by `equity-risk-management` (event risk) and `equity-signal-validation` (checks 9 & 14).
+
+## Validation tests
+Manual checklist per run: every item has publisher, IST timestamp, URL, status; rumours labelled UNVERIFIED; holdings checked for results/ex-dates in the next 5 sessions.

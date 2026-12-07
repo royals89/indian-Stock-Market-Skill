@@ -21,9 +21,12 @@ Kite MCP has no fundamentals.
 For each metric record value, period, source URL, retrieval date:
 - Growth: revenue and net profit YoY (latest quarter and TTM), 3-year CAGR when available.
 - Profitability: operating (EBITDA) margin trend, EPS (TTM), ROE, ROCE.
+- Reporting period: state the quarter/year end and standalone vs consolidated for every figure; peers compared only on the same period basis, else state the limitation.
 - Balance sheet: debt-to-equity, interest coverage, cash & equivalents; for banks/NBFCs use GNPA/NNPA, CAR, NIM instead of D/E/ROCE.
-- Cash flow: operating cash flow vs net profit (3 years when available).
+- Cash flow: operating cash flow vs net profit and free cash flow (OCF − capex) (3 years when available).
+- Margins: operating and net margin trend (4 quarters).
 - Valuation: P/E (TTM), P/B vs industry median from the same source; state the peer set.
+- Shareholding: promoter holding % and change over 4 quarters (shareholding pattern filing).
 - Governance: promoter pledge %, promoter holding change, auditor resignation/qualification, SEBI orders, rating downgrades, related-party issues — verified only.
 Quality grade (APPROVED 07 Dec 2026): STRONG / ADEQUATE / WEAK / RED_FLAG.
 RED_FLAG if any: loss-making TTM with negative OCF; D/E > 2 (non-financials); promoter pledge > 25%; auditor resignation/qualified opinion in last 12 months; active SEBI/ED action reported by official source; default/rating downgrade to below investment grade in last 12 months.
@@ -49,3 +52,9 @@ Sources blocked → try next source; all fail → UNAVAILABLE (no estimates). Co
 
 ## Dependencies
 Called by the master (step 7) after `equity-technical-analysis`; output used by `equity-signal-validation` (check 9) and `financial-news-intelligence` (results dates).
+
+## Facts vs interpretation
+Tag each line REPORTED (from a filing, with period), DERIVED (calculated from reported figures, formula shown) or OPINION (interpretation). Fundamentals are a quality filter, not a return forecast. The "Top 5 fundamentally strong" list uses grade STRONG first, then ADEQUATE, ranked by ROCE then OCF/PAT.
+
+## Validation tests
+Manual checklist per run (no live fundamentals in tests): every row has value + period + source URL; RED_FLAG rules applied; banks use GNPA/NNPA/CAR; mismatched periods disclosed.

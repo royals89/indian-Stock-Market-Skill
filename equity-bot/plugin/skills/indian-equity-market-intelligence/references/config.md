@@ -1,4 +1,4 @@
-# Configuration (v1.1, 2026-12-07)
+# Configuration (v1.2, 2026-12-07)
 
 Status key: **APPROVED** = set or approved by the user. All values below were APPROVED by the user on 07 Dec 2026. Changing any value needs the user's written approval.
 
@@ -31,13 +31,32 @@ Delivery, retail: brokerage 0; STT 0.1% buy & sell; exchange txn NSE 0.00307%, B
 | `max_per_sector` | 2 |
 | `signal_entry_validity` | 3 trading sessions after signal date |
 | `max_gap_up_pct_at_entry` | entry void if open > entry range top by more than 2% |
-| `regime_gate` | NIFTY 50 regime BEARISH → no new BUY (WATCHLIST only) |
-| `vix_caution` | India VIX > 20 → caution flag in report; > 25 → WATCHLIST only |
+| `regime_gate` | regime BEARISH or STRONG_BEARISH → no new BUY CANDIDATE (exceptional setup → WAIT FOR CONFIRMATION only); HIGH_VOLATILITY_UNCERTAIN → WATCHLIST only |
+| `vix_caution` / `vix_high` | India VIX > 20 → caution flag; > 25 → HIGH_VOLATILITY_UNCERTAIN regime (WATCHLIST only) |
 | `deep_analysis_limit` | Up to 8 shortlisted stocks get full multi-timeframe analysis per run |
 | `screen_top_n` | Top 25 from screening stage A go to stage B |
+| `backfill_per_run` | 40 symbols of history backfilled per POST_MARKET run until the EOD panel covers all 500 |
+| `liquidity_max_age_days` | 10 calendar days |
 
 ## Data freshness (APPROVED 07 Dec 2026)
 - Market hours: quote `timestamp` age ≤ 120 s, `last_trade_time` today.
 - Post-market signals: latest daily candle dated today (IST) and run after 15:30; candle close within 0.5% of quote `last_price` (closing price may differ slightly from LTP until the close is published).
 - Fundamentals: latest reported quarter; > 120 days since quarter end without new results → flag STALE.
 - News: published within 7 days for "current" items; older items are context only.
+
+## Added in v1.2 (APPROVED 07 Dec 2026: 6-level regime, 8 labels, full-universe screen, read-only portfolio monitor)
+| Key | Value | Note |
+|---|---|---|
+| `regime_levels` | STRONG_BULLISH, BULLISH, SIDEWAYS, BEARISH, STRONG_BEARISH, HIGH_VOLATILITY_UNCERTAIN | `equity-market-analysis/scripts/regime.py` |
+| `adx_strong` | 25 | strong trend threshold (configurable research threshold) |
+| `ad_strong` | 1.5 | NIFTY 500 advance/decline ratio for STRONG_BULLISH |
+| `vix_spike_5d_pct` | 15 | VIX > 20 and up >15% in 5 sessions → HIGH_VOLATILITY_UNCERTAIN |
+| `labels` | 8 research labels | mapping in `equity-signal-validation` |
+| `screen_score` | 0.4·pct(RS20) + 0.4·pct(RS60) + 10·close-in-range + 10 sector top third − 15 liquidity unverified | `screen_universe.py` |
+| `holding_near_stop` | within 1×ATR14 or 2% of AI stop → REDUCE RISK REVIEW REQUIRED | journal.py |
+| `broker_sync_max_age_s` | 900 | reconcile.py |
+| `perf_min_sample` | 30 trades | below → INSUFFICIENT SAMPLE |
+| `perf_oos_fraction` | 0.30 | walk-forward split |
+| `dq_jump_pct` | 25 | unexplained open gap → DQ_FAIL |
+Thresholds marked "research threshold" are configurable filters awaiting validation, not market rules. The ₹50 price, ₹20 cr liquidity, 0.15% spread and 10% stop limits remain configurable filters awaiting validation by `swing-trade-performance-analytics`.
+Results blackout decision (explicit): keep 5 trading sessions — no new BUY CANDIDATE if a results board meeting falls within the next 5 sessions; holdings with results inside 5 sessions get REDUCE RISK REVIEW REQUIRED (review, not an instruction).
