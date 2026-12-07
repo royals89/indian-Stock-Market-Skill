@@ -22,6 +22,7 @@ Keep an append-only, auditable record of what was planned, what the broker actua
 3. When a research signal is acted on by the user (a matching FILL appears), copy its strategy, thesis, invalidation, stop and targets into a PLAN (labelled AI-SUGGESTED).
 4. Revisions: only with a stated reason, old and new value, timestamp. Never silent. Never move a stop down; a proposed revision is a recommendation, shown as "proposed", until the user confirms.
 5. `journal.py` op `pnl` → FIFO realised/unrealised P&L; op `risk` → per-holding AI stop/targets, distance %, ₹ risk/reward, label.
+5a. Corporate actions on a holding (from `corporate-action-and-price-adjustment` op `impact`): record a CORP_ACTION event; AI stop/targets set before the ex-date are shown as "needs review" with the rescaled suggestion, never silently changed; compare the broker average price with the expected post-action basis (demerger: the filed cost-of-acquisition split; split/bonus: the verified factor) and flag any mismatch.
 6. Closed trades → REVIEW event with outcome, holding sessions, R multiple, rule adherence and lessons; feed `swing-trade-performance-analytics` as ACTUAL trades.
 
 ## Output format

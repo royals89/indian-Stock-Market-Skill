@@ -15,7 +15,7 @@ Symbol (`NSE:XYZ` or `BSE:XYZ`) and `instrument_token` (from `search` get_by_id)
 Kite `historical` (day; optional 60minute), Kite `quote`. Everything else CALCULATED by `scripts/indicators.py`.
 
 ## Methodology
-1. Pass the raw data through `market-data-quality` first (DQ_FAIL → UNAVAILABLE). Write candles verbatim to JSON; run `python3 -I scripts/indicators.py < in.json`. Check `status`=OK and `last_close_vs_quote_diff_pct` within ±0.5% (post-market) — else technicals UNAVAILABLE.
+1. Pass the raw data through `market-data-quality` first (DQ_FAIL → UNAVAILABLE). If `corporate-action-and-price-adjustment` marks the symbol RESTRICTED, do not report any indicator whose lookback spans `restricted_from` (EMA200 needs 200 sessions after it, EMA50 50, ATR14 14, 52W levels 250) and do not set levels from pre-ex-date swing points; use only an audited adjusted copy when one exists. Write candles verbatim to JSON; run `python3 -I scripts/indicators.py < in.json`. Check `status`=OK and `last_close_vs_quote_diff_pct` within ±0.5% (post-market) — else technicals UNAVAILABLE.
 2. Timeframes:
    - Monthly (resampled, ~12–14 bars): direction of last 6 monthly closes and HH/HL; EMAs usually UNAVAILABLE — say so.
    - Weekly (resampled): trend label, EMA20/50, RSI, MACD, structure. **Weekly confirms direction.**

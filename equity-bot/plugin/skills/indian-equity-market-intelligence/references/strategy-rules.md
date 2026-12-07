@@ -1,4 +1,4 @@
-# Predefined swing strategies (v1.1 — list and rules APPROVED 07 Dec 2026)
+# Predefined swing strategies (rules APPROVED 07 Dec 2026; unchanged in v1.2 and v1.3)
 
 Evaluate in this order on the **completed daily candle**. First full match wins. All conditions must be met; otherwise move on. No other strategy is allowed. Weekly trend must not be DOWNTREND for any BUY.
 

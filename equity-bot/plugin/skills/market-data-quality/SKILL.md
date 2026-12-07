@@ -15,12 +15,13 @@ Run mode and IST time; raw Kite outputs (quote, candles, instrument metadata) co
 Only the inputs above. This skill fetches nothing new except, when needed, `market search get_by_id` to confirm instrument identity.
 
 ## Methodology
+0. Ingestion (v1.3): every Kite `historical` result goes through `python3 -I scripts/ingest.py` (op `ingest`, see `references/ingestion.md`): raw output saved verbatim and immutable with sha256, schema/timestamp/identity/OHLC/duplicate/incomplete-candle checks, reported candle count cross-checked, accepted rows to `data/ohlc/`, rejected rows to `data/ingestion/failed/`, every attempt (including fetch errors, op `fetch_error`) in `data/ingestion/ledger.jsonl`. Analysis reads only accepted rows. Legacy close-only backfill files are LEGACY_CLOSE_ONLY: usable for the RS/breadth close panel, never for OHLC checks or corporate-action verification.
 1. Build the JSON input described in `scripts/dq_check.py` and run `python3 -I scripts/dq_check.py`.
 2. Rules applied:
    - Identity: id is `NSE:` or `BSE:` + symbol; instrument_type EQ; symbol/exchange match metadata; source named.
    - Timestamps: `quote.timestamp` required for LIVE; `ohlc`/`ltp` have no timestamp → never LIVE. Market hours: age ≤ 120 s = LIVE, else DELAYED (fails in MARKET_HOURS mode). After close: HISTORICAL. Previous-date quote: HISTORICAL.
    - Candles: ascending, no duplicates, positive prices, high ≥ open/close/low, low ≤ open/close/high, volume ≥ 0; missing sessions vs reference (> 2 = FAIL); last candle = today for POST_MARKET; candle close within 0.5% of quote.
-   - Corporate actions: open gap ≥ 25% vs prior close with no recorded action = FAIL (possible unadjusted split/bonus or bad data); with a recorded action = WARN (confirm adjustment).
+   - Corporate actions: open gap ≥ 25% vs prior close → hand the candles to `corporate-action-and-price-adjustment` op `scan`. MISSING_CA_RECORD / UNVERIFIABLE / INCONSISTENT = FAIL (RESTRICTED from that date); verified and ADJUSTED = PASS with disclosure; NEEDS_ADJUSTMENT = WARN until an audited adjusted copy exists. This skill never derives or applies factors itself.
    - Zero-volume sessions in last 20 = WARN.
 3. DQ_FAIL instruments are removed from analysis and listed under "Data quality". DQ_WARN items are disclosed next to the value.
 4. Append every DQ_FAIL to `/mnt/project-files/equity-bot/dq-incidents/YYYY-MM.jsonl` (ts, id, failures, run mode).
@@ -45,7 +46,7 @@ Script error → treat all inputs as DQ_FAIL and report the error. Reference ses
 - Candle 2026-10-10 opens −80% vs prior close, no split recorded → DQ_FAIL.
 
 ## Validation tests
-`tests/test_v12.py`: duplicate candle, inconsistent OHLC, missing sessions, unexplained gap, explained gap, stale quote in market hours, no-timestamp quote, identity mismatch, non-EQ instrument, post-market candle not today.
+`tests/test_v13.py`: ingestion (raw preserved, schema, timestamps, identity, OHLC, duplicates, conflicts, incomplete candle, count mismatch, ledger). `tests/test_v12.py`: duplicate candle, inconsistent OHLC, missing sessions, unexplained gap, explained gap, stale quote in market hours, no-timestamp quote, identity mismatch, non-EQ instrument, post-market candle not today.
 
 ## Dependencies
-Runs at master step 3 for every instrument; used by all analysis skills and the dashboard section H.
+Runs at master step 2 for every instrument; calls `corporate-action-and-price-adjustment`; used by all analysis skills and the dashboard section H.
