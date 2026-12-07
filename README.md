@@ -1,10 +1,8 @@
-# Indian F&O Market Intelligence Bot
+# Indian Stock Market Intelligence Bot
 
-Research and alerting only. No order placement, modification, cancellation, GTT, alerts or account changes.
+Research and alerting only. No order placement, modification, cancellation, GTT, alerts or account changes. Not a SEBI-registered investment adviser; nothing here is investment advice.
 
-- `plugin/` — Claude plugin `indian-fo-intel` (agent + 8 skills). See `plugin/README.md`.
-- `signals/` — append-only JSONL signal log written by scheduled runs.
-- `tests/` — offline calculator tests (simulated data): `python3 tests/test_fo_calc.py`.
+- `equity-bot/` — **current**: Claude plugin `indian-equity-swing-intel` (NSE/BSE cash-equity swing research, ₹10,000 max per trade), tests, activation report, signal log.
+- `archive/` — retired F&O bot (`indian-fo-intel` v0.2.0), kept for reference only. Its schedules are switched off.
 
 Data: Zerodha's official hosted Kite MCP (`https://mcp.kite.trade/mcp`), read tools only.
-Not a SEBI-registered investment adviser. Nothing here is investment advice.

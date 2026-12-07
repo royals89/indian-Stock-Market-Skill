@@ -1,0 +1,19 @@
+# Predefined swing strategies (v1.1 — list and rules APPROVED 07 Dec 2026)
+
+Evaluate in this order on the **completed daily candle**. First full match wins. All conditions must be met; otherwise move on. No other strategy is allowed. Weekly trend must not be DOWNTREND for any BUY.
+
+Common BUY pre-conditions: passes screening liquidity filters; market regime not BEARISH; weekly trend UPTREND or UPTREND_WEAK (strategy 5 allows SIDEWAYS); not in results blackout.
+
+| # | Strategy | Setup (all required) | Entry trigger | Stop-loss (structure) | Targets |
+|---|---|---|---|---|---|
+| 1 | Breakout BUY | Close above a resistance tested ≥2 times in last 20–120 sessions (or above prior 20D high for a ≥15-session base); close in top 30% of day range; volume ≥ 1.5× 20D avg; daily ADX ≥ 20 or rising; RSI 55–75 | Next session trade above breakout-day high | Breakout level − sl_buffer (0.5 × ATR14). The breakout level is the resistance that was broken. If that stop is more than max_sl_pct below the top of the entry range → REJECT (never widen) | T1 next weekly resistance; T2 measured move (base height added to breakout); T3 52W/ATH or 3R |
+| 2 | Breakout retest BUY | Breakout (rule 1) within last 10 sessions; price pulled back to within 1×ATR of the breakout level on lower volume; daily close back above the level; RSI ≥ 45 | Trade above retest candle high | Below retest low − sl_buffer | T1 breakout high; T2 measured move; T3 next weekly resistance / 3R |
+| 3 | Pullback BUY in uptrend | Daily & weekly UPTREND (close > EMA50 > EMA200, HH/HL); pullback of 3–10 sessions to EMA20 or EMA50 zone; pullback volume below 20D avg; RSI 40–55 turning up; bullish reversal candle | Trade above reversal candle high | Below pullback swing low − sl_buffer | T1 recent swing high; T2 next resistance; T3 measured / 3R |
+| 4 | MA trend continuation BUY | EMA20 > EMA50 > EMA200, all rising; ADX ≥ 25 with +DI > −DI; MACD above signal and above zero; price within 3% of EMA20; no close below EMA50 in last 20 sessions | Trade above prior day high | Below EMA50 or last swing low − sl_buffer (closer valid level) | T1 recent high; T2 next resistance; T3 3R |
+| 5 | Support-based reversal BUY | Weekly SIDEWAYS or UPTREND; price at a support tested ≥2 times (or prior breakout level) after 3+ down sessions; bullish engulfing / hammer / higher-low on daily; RSI rising from < 40 or bullish RSI divergence; volume on reversal day ≥ 20D avg | Trade above reversal candle high | Below support low − sl_buffer | T1 mid-range / EMA50; T2 range top; T3 next resistance |
+| 6 | Relative-strength leader BUY | RS vs NIFTY 500 positive on both 20D and 60D; within 10% of 52W high; daily & weekly UPTREND; sector rank in top third; consolidation ≤ 10 sessions with range ≤ 1.5× ATR×5 | Trade above consolidation high | Below consolidation low − sl_buffer | T1 52W high (if above) or 1.5R; T2 2.5R; T3 3.5R (R-multiples labelled CALCULATED when no overhead resistance) |
+| 7 | Breakdown WATCHLIST | Close below support tested ≥2 times with volume ≥ 1.5× avg, or daily+weekly DOWNTREND | No BUY. Watchlist / risk warning only | — | — |
+| 8 | SELL/EXIT (tracked research positions only) | Any of: stop-loss hit on closing basis or intraday low (state which); target 3 hit; daily close below EMA50 after T1; invalidation condition met; results/event risk ahead and user rule says exit | EXIT note for the research position. Never a short sale | — | — |
+| 9 | NO TRADE | Default when nothing above matches, data is missing/stale, regime gate, or validation fails | — | — | — |
+
+Target rules: targets come from chart levels first (swing highs, weekly resistance, measured moves). Use R-multiples only when no overhead level exists and label them `R-multiple (CALCULATED)`. Never move a stop-loss to make R:R or the budget work; reject instead.
