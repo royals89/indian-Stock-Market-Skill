@@ -1,5 +1,7 @@
 # Indian Equity Swing Trading Intelligence Bot
 
+**Current version: plugin `indian-equity-swing-intel` v1.3.0** (13 skills). Status and capabilities: [`equity-bot/activation-report.md`](equity-bot/activation-report.md) · Changes: [`equity-bot/CHANGELOG.md`](equity-bot/CHANGELOG.md)
+
 A Claude plugin that researches **Indian cash-equity swing trades (NSE/BSE)** and monitors a **Zerodha** account **read-only**, using Zerodha's official hosted Kite MCP server, scheduled Claude tasks and a private dashboard.
 
 > **Research and alerts only.** It never places, modifies or cancels orders, creates GTTs/alerts, transfers money or changes account settings. It is **not** a SEBI-registered investment adviser and nothing here is investment advice. Returns are never guaranteed.
@@ -14,6 +16,14 @@ A Claude plugin that researches **Indian cash-equity swing trades (NSE/BSE)** an
 - Ingests candles through an audited ledger (raw output preserved, validated, never silently repaired).
 - Keeps a trade journal (FIFO P&L) and weekly strategy statistics.
 - Refreshes a private Command Center dashboard after each run.
+
+## What's new in v1.3.0
+- New skill **corporate-action-and-price-adjustment**: splits, bonus, rights, dividends, mergers/demergers, symbol and ISIN changes, checked against NSE/BSE filings. Adjustment factors come only from filed terms; anything unverifiable is marked RESTRICTED (no BUY CANDIDATE, no indicators across the ex-date).
+- **Audited candle ingestion**: raw Kite output kept verbatim with sha256; schema, timestamp, instrument identity, OHLC, duplicate and incomplete-candle checks; every attempt logged; nothing silently repaired.
+- **Market breadth**: % of NIFTY 500 above EMA20/50/200, 52-week highs/lows (each with a coverage label), sector RS persistence, FII/DII freshness, regime history.
+- **Performance analytics**: MAE/MFE, slippage, gap-through-stop, NIFTY 500 TRI benchmark, bootstrap confidence intervals, sample-size warnings, results by holding horizon and entry type.
+- **Universe verifier** for all 500 NIFTY 500 rows, **Kite security review**, one authoritative activation report, 254 mocked tests.
+- No change to trading limits, strategies, labels or regime rules.
 
 ## Scope and limits
 | Rule | Value |
@@ -51,11 +61,28 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
    ├─ equity-signal-validation     (14-point gate, 8 labels)
    ├─ zerodha-readonly-monitor     (orders/holdings reconcile)
    ├─ portfolio-and-trade-journal  (thesis, FIFO P&L)
-   └─ swing-trade-performance-analytics (weekly stats)
+   └─ swing-trade-performance-analytics (weekly stats, MAE/MFE, TRI benchmark)
             │
             ▼
   Private project files (reports, signal log, journal, panel)  →  Command Center dashboard (private artifact)
 ```
+
+### The 13 skills
+| # | Skill | Role |
+|---|---|---|
+| 0 | indian-equity-market-intelligence | Master: 12-step pipeline, labels, report, dashboard |
+| 1 | market-data-quality | Ingestion ledger; freshness and data-quality gate |
+| 2 | corporate-action-and-price-adjustment | Filings, adjustment factors, audit trail, RESTRICTED data (new in 1.3) |
+| 3 | equity-market-analysis | Regime, sectors, breadth, VIX, FII/DII |
+| 4 | stock-screening-intelligence | NIFTY 500 screen and universe verification |
+| 5 | equity-technical-analysis | Multi-timeframe trend, setups, levels |
+| 6 | company-fundamental-analysis | Financials, valuation, governance |
+| 7 | financial-news-intelligence | Verified news and event risk |
+| 8 | equity-risk-management | ₹10,000 sizing, charges, stop/targets, R:R |
+| 9 | equity-signal-validation | 14-point gate, 8 labels |
+| 10 | zerodha-readonly-monitor | Holdings/positions (orders when allowed) |
+| 11 | portfolio-and-trade-journal | Thesis, revisions, FIFO P&L |
+| 12 | swing-trade-performance-analytics | Strategy statistics and backtest discipline |
 
 ### Master workflow (each run)
 1. Check Kite session and skills; stop with `DATA UNAVAILABLE` / `SKILL MISSING` if absent.
@@ -84,18 +111,31 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
 These are **snapshots at fixed times**, not real-time monitoring. NSE/BSE holidays are skipped. Task prompts: [`equity-bot/docs/task-prompts.md`](equity-bot/docs/task-prompts.md).
 
 ## Setup
-1. **Install the plugin.** Build the package (see [`equity-bot/plugin/README.md`](equity-bot/plugin/README.md)) and upload `indian-equity-swing-intel-v1.3.0.plugin` at claude.ai → Settings → Plugins.
+1. **Install the plugin.** Build the package (see [`equity-bot/plugin/README.md`](equity-bot/plugin/README.md)) and upload `indian-equity-swing-intel-v1.3.0.plugin` at claude.ai → Settings → Plugins. The uploader rejects a `plugin.json` description longer than **500 characters**; the current one is 387, and `tests/test_manifest.py` fails if it grows past 500.
 2. **Add the Kite connector.** claude.ai → Settings → Connectors → add custom connector `https://mcp.kite.trade/mcp` (Zerodha's official hosted Kite MCP).
-3. **Lock down Kite permissions** (Settings → Connectors → Kite MCP → tool permissions):
-   - `gtt`, `alerts` → **Blocked**; `mutual_funds` → Blocked (not used).
-   - `orders` → **Blocked** is the safest setting. It combines read and write modes in one tool, so allowing it for the order book also exposes place/modify/cancel (then protected only by Zerodha's own approval flow). Blocked = order book, trade book and broker-side stops are reported UNAVAILABLE.
-   - `market`, `portfolio`, `session` → Allow for unattended scheduled runs ("Needs approval" may stall a run nobody is watching).
-   - If `orders` is ever allowed: ask "show my Kite future order permission" and revoke it if enabled.
+3. **Set Kite permissions** (Settings → Connectors → Kite MCP → tool permissions):
+
+   | Tool | Setting | Why |
+   |---|---|---|
+   | `market`, `portfolio`, `session` | **Allow** | Read data for unattended scheduled runs |
+   | `orders` | **Blocked** | One tool with read *and* write modes (place/modify/cancel); blocking it removes order-write risk. Order book, trade book and fills are then reported UNAVAILABLE |
+   | `gtt`, `alerts` | **Blocked** | Write tools with no server-side approval |
+   | `mutual_funds` | Blocked | Not used |
+
+   The bot is never described as "absolutely read-only" while `orders` is allowed. If you ever allow it, ask "show my Kite future order permission" and revoke it if enabled.
    Details: [`equity-bot/docs/security-and-capabilities.md`](equity-bot/docs/security-and-capabilities.md).
 4. **Log in to Kite daily.** The Kite session expires every day at 06:00 IST. Log in through the connector before 08:41, or runs report `DATA UNAVAILABLE`.
 5. **Create the 4 scheduled tasks** at claude.ai with the prompts in `docs/task-prompts.md`.
 6. **(Optional) Dashboard.** Create a private Data-type artifact and put its slug in the post-market prompt.
 7. **Backfill the NIFTY 500 panel once** (daily candles via Kite historical) so the first scan has full coverage; otherwise 40 symbols are backfilled per post-market run.
+
+## Known data limits
+- **Provisional candles.** Kite day candles fetched shortly after 15:30 IST can still change: the 07 Dec 2026 NIFTY 50 candle read at ~16:00–17:00 IST closed at 25,842.95, the final candle read next morning at 25,921.20. Treat a post-market run's last candle as provisional and re-check it against the next morning's final candle. (Operating rule; not yet automated in the scripts.)
+- Kite `ohlc`/`ltp` carry no timestamp, and day candles carry only a date.
+- NIFTY 500 coverage on 07 Dec 2026: 494 of 495 EQ-series stocks complete (3 REITs and 2 BE-series rows flagged). Coverage is reported as counts, never assumed to be 100 %.
+- The legacy panel is close-only (about 61–78 sessions), so EMA200 breadth and 52-week highs/lows show UNAVAILABLE until history is long enough.
+- NSE/BSE archive pages often block cloud fetches; official filings are read through a browser when available, otherwise data stays UNVERIFIED.
+- Scheduled runs are snapshots at fixed times, not real-time monitoring.
 
 ## Repository layout
 ```
@@ -104,15 +144,17 @@ equity-bot/
   docs/                   Task prompts, security posture and capability matrix
   command-center/         Dashboard page (no data; runs upload data files)
   activation-report.md    AUTHORITATIVE version, capability and readiness report
+  docs/v1.3-change-report.md  Skill-by-skill v1.3 changes
   CHANGELOG.md            Release history
   signals/README.md       Signal-log location (log files are private, git-ignored)
+tools/check_no_account_data.py  Public-repo guard: blocks broker/account data before a push
 archive/                  Retired F&O bot (indian-fo-intel v0.2.0), reference only
 ```
 
 ## Tests
 ```bash
 cd equity-bot/plugin
-python3 tests/run_all.py            # all scripts: 38 + 84 + 102 + 30 checks
+python3 tests/run_all.py            # all scripts: 38 + 84 + 102 + 30 = 254 checks
 python3 -m pytest -q tests          # same scripts through pytest
 python3 ../../tools/check_no_account_data.py   # run before every push (public repo guard)
 ```
