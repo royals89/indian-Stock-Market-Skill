@@ -9,7 +9,9 @@ A Claude plugin that researches **Indian cash-equity swing trades (NSE/BSE)** an
 - Screens the full **NIFTY 500** from an end-of-day panel, then runs multi-timeframe technicals, fundamentals and verified news on the top names.
 - Sizes every idea to **≤ ₹10,000 including charges**, whole shares, with stop, 3 targets and net risk/reward.
 - Passes every idea through a **14-point independent validation gate**. Anything that fails becomes WATCHLIST or NO TRADE.
-- Reads holdings, positions, orders and trades from Zerodha, reconciles fills, flags rejected/partial orders and holdings near their stop.
+- Reads holdings and positions from Zerodha (orders and trades too, only while the connector allows the `orders` tool), reconciles fills, flags rejected/partial orders and holdings near their stop.
+- Verifies corporate actions (splits, bonus, rights, dividends, demergers, symbol/ISIN changes) against official filings before any indicator, level or backtest crosses an ex-date.
+- Ingests candles through an audited ledger (raw output preserved, validated, never silently repaired).
 - Keeps a trade journal (FIFO P&L) and weekly strategy statistics.
 - Refreshes a private Command Center dashboard after each run.
 
@@ -31,14 +33,15 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
 ## Architecture
 ```
  claude.ai scheduled tasks (IST)            Zerodha Kite MCP (hosted, read modes only)
- 08:41 / 10:17,12:17,14:17 / 16:07 / Sat     market · portfolio · orders(list) · session
+ 08:41 / 10:17,12:17,14:17 / 16:07 / Sat     market · portfolio · session (orders: blocked)
             │                                            │
             ▼                                            ▼
   Agent: indian-equity-swing-trading-intelligence-bot ───┘
             │
             ▼
   Master skill: indian-equity-market-intelligence (12-step pipeline)
-   ├─ market-data-quality          (gate every dataset)
+   ├─ market-data-quality          (ingestion ledger, gate every dataset)
+   ├─ corporate-action-and-price-adjustment (filings, factors, audit)
    ├─ equity-market-analysis       (regime, sectors, breadth)
    ├─ stock-screening-intelligence (NIFTY 500 panel → shortlist)
    ├─ equity-technical-analysis    (M/W/D trend, setup, levels)
@@ -56,7 +59,7 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
 
 ### Master workflow (each run)
 1. Check Kite session and skills; stop with `DATA UNAVAILABLE` / `SKILL MISSING` if absent.
-2. Data-quality gate on every quote and candle set.
+2. Data-quality gate on every quote and candle set; corporate-action check on every large gap and ex-date.
 3. Market regime, sector strength, breadth.
 4. Screen NIFTY 500 (liquidity, RS20/RS60, sector, range position) → top 25 → top 8 deep dive.
 5. Technical analysis and setup match (breakout, retest, pullback, MA continuation, support reversal, RS leader).
@@ -68,7 +71,7 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
 11. Signal log + journal update (de-duplicated).
 12. Report and dashboard refresh.
 
-**Labels:** BUY CANDIDATE · WAIT FOR CONFIRMATION · WATCHLIST · HOLD / TRACK · REDUCE RISK REVIEW REQUIRED · EXIT REVIEW REQUIRED · NO TRADE · DATA UNAVAILABLE.
+**Labels:** BUY CANDIDATE · WAIT FOR CONFIRMATION · WATCHLIST · HOLD / MONITOR · REDUCE RISK REVIEW REQUIRED · EXIT REVIEW REQUIRED · AVOID · NO TRADE (run-level status lines: DATA UNAVAILABLE, SKILL MISSING).
 
 ## Schedule (Asia/Kolkata)
 | Task | When | Does |
@@ -81,12 +84,13 @@ Full configuration: [`config.md`](equity-bot/plugin/skills/indian-equity-market-
 These are **snapshots at fixed times**, not real-time monitoring. NSE/BSE holidays are skipped. Task prompts: [`equity-bot/docs/task-prompts.md`](equity-bot/docs/task-prompts.md).
 
 ## Setup
-1. **Install the plugin.** Build the package (see [`equity-bot/plugin/README.md`](equity-bot/plugin/README.md)) and upload `indian-equity-swing-intel-v1.2.1.plugin` at claude.ai → Settings → Plugins.
+1. **Install the plugin.** Build the package (see [`equity-bot/plugin/README.md`](equity-bot/plugin/README.md)) and upload `indian-equity-swing-intel-v1.3.0.plugin` at claude.ai → Settings → Plugins.
 2. **Add the Kite connector.** claude.ai → Settings → Connectors → add custom connector `https://mcp.kite.trade/mcp` (Zerodha's official hosted Kite MCP).
 3. **Lock down Kite permissions** (Settings → Connectors → Kite MCP → tool permissions):
-   - `gtt` → **Never allow**, `alerts` → **Never allow**, `mutual_funds` → **Never allow**
-   - `market`, `portfolio`, `orders`, `session` → Allow (`orders` is needed for reading the order book)
-   - Ask in a chat "show my Kite future order permission" and **revoke** it if enabled, so any order from any client needs a manual Zerodha approval.
+   - `gtt`, `alerts` → **Blocked**; `mutual_funds` → Blocked (not used).
+   - `orders` → **Blocked** is the safest setting. It combines read and write modes in one tool, so allowing it for the order book also exposes place/modify/cancel (then protected only by Zerodha's own approval flow). Blocked = order book, trade book and broker-side stops are reported UNAVAILABLE.
+   - `market`, `portfolio`, `session` → Allow for unattended scheduled runs ("Needs approval" may stall a run nobody is watching).
+   - If `orders` is ever allowed: ask "show my Kite future order permission" and revoke it if enabled.
    Details: [`equity-bot/docs/security-and-capabilities.md`](equity-bot/docs/security-and-capabilities.md).
 4. **Log in to Kite daily.** The Kite session expires every day at 06:00 IST. Log in through the connector before 08:41, or runs report `DATA UNAVAILABLE`.
 5. **Create the 4 scheduled tasks** at claude.ai with the prompts in `docs/task-prompts.md`.
@@ -96,10 +100,11 @@ These are **snapshots at fixed times**, not real-time monitoring. NSE/BSE holida
 ## Repository layout
 ```
 equity-bot/
-  plugin/                 Claude plugin source (agent, 12 skills, scripts, tests)
+  plugin/                 Claude plugin source (agent, 13 skills = 1 master + 12 specialists, scripts, tests)
   docs/                   Task prompts, security posture and capability matrix
   command-center/         Dashboard page (no data; runs upload data files)
-  activation-report.md    v1.2 build and go-live report
+  activation-report.md    AUTHORITATIVE version, capability and readiness report
+  CHANGELOG.md            Release history
   signals/README.md       Signal-log location (log files are private, git-ignored)
 archive/                  Retired F&O bot (indian-fo-intel v0.2.0), reference only
 ```
@@ -107,8 +112,9 @@ archive/                  Retired F&O bot (indian-fo-intel v0.2.0), reference on
 ## Tests
 ```bash
 cd equity-bot/plugin
-python3 tests/test_equity_calc.py   # sizing, charges, indicators (38 checks)
-python3 tests/test_v12.py           # regime, labels, screening, DQ, reconcile, journal, perf (84 checks)
+python3 tests/run_all.py            # all scripts: 38 + 84 + 102 + 30 checks
+python3 -m pytest -q tests          # same scripts through pytest
+python3 ../../tools/check_no_account_data.py   # run before every push (public repo guard)
 ```
 All test data is mocked or simulated; tests make no network calls.
 

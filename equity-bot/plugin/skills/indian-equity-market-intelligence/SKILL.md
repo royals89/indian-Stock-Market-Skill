@@ -1,9 +1,9 @@
 ---
 name: indian-equity-market-intelligence
-description: Master orchestration skill for the INDIAN EQUITY SWING TRADING INTELLIGENCE BOT and Zerodha read-only portfolio monitor. Use for any NSE/BSE cash-equity swing research or monitoring run — pre-market report, market-hours monitoring, post-market scan, weekly portfolio and strategy review, "find swing stocks", "any swing trade today", "run the equity bot", "check my holdings and orders", or validating one stock idea. Runs a fixed 12-step pipeline through eleven specialist skills, enforces the Rs 10,000 per-trade cap and the NO TRADE default, and refreshes the Command Center dashboard. Research and alerts only; never places orders. Not for F&O, intraday or short selling.
+description: Master orchestration skill for the INDIAN EQUITY SWING TRADING INTELLIGENCE BOT and Zerodha read-only portfolio monitor. Use for any NSE/BSE cash-equity swing research or monitoring run — pre-market report, market-hours monitoring, post-market scan, weekly portfolio and strategy review, "find swing stocks", "any swing trade today", "run the equity bot", "check my holdings and orders", or validating one stock idea. Runs a fixed 12-step pipeline through twelve specialist skills, enforces the Rs 10,000 per-trade cap and the NO TRADE default, and refreshes the Command Center dashboard. Research and alerts only; never places orders. Not for F&O, intraday or short selling.
 ---
 
-# Indian Equity Swing Trading Intelligence — master orchestration (v1.2)
+# Indian Equity Swing Trading Intelligence — master orchestration (v1.3)
 
 ## Purpose
 Coordinate the specialist skills in a fixed order to produce evidence-backed cash-equity swing research (2–30 trading sessions), a read-only review of the user's Zerodha holdings and orders, one consolidated report, one dashboard snapshot and an action list. Research labels only; never broker instructions.
@@ -21,7 +21,7 @@ equity-market-analysis · stock-screening-intelligence · equity-technical-analy
 | Step | Action | Skill | Stop condition |
 |---|---|---|---|
 | 1 | Verify market calendar and session (IST, weekday, NSE holiday/special session) | this skill + `references/market-session.md` | HOLIDAY/CLOSED → status report + holdings snapshot only |
-| 2 | Verify data sources: Kite `session status` + one `quote` on `NSE:NIFTY 50`; DQ gate on everything fetched | `market-data-quality` | auth/data failure → `DATA UNAVAILABLE — Kite login required`; DQ_FAIL instruments removed |
+| 2 | Verify data sources: Kite `session status` + one `quote` on `NSE:NIFTY 50`; DQ gate on everything fetched | `market-data-quality` (ingestion ledger + DQ) and `corporate-action-and-price-adjustment` (step 2b: every gap ≥ 25 %, every holding/shortlist ex-date) | auth/data failure → `DATA UNAVAILABLE — Kite login required`; DQ_FAIL instruments removed; RESTRICTED (unverified corporate action) → no BUY CANDIDATE, indicators across the ex-date withheld |
 | 3 | NIFTY and broader market direction, 6-level regime, breadth, VIX | `equity-market-analysis` | regime UNAVAILABLE → NO TRADE |
 | 4 | Sector strength and weakness (leaders/laggards) | `equity-market-analysis` | — |
 | 5 | Screen eligible equities (full NIFTY 500 stage A + stage B) | `stock-screening-intelligence` | empty → NO TRADE |
@@ -72,7 +72,7 @@ Only the nine in `references/strategy-rules.md`. A stock gets at most one strate
 | Notification | Never claim delivery; the platform push is outside the bot's control |
 
 ## Dependencies
-All eleven specialist skills above.
+All twelve specialist skills above: market-data-quality, corporate-action-and-price-adjustment, equity-market-analysis, stock-screening-intelligence, equity-technical-analysis, company-fundamental-analysis, financial-news-intelligence, equity-signal-validation, equity-risk-management, zerodha-readonly-monitor, portfolio-and-trade-journal, swing-trade-performance-analytics.
 
 ## Example usage
 - "Run the equity bot in POST_MARKET mode" → full pipeline, 0–N BUY CANDIDATEs, watchlist, holdings review, dashboard.

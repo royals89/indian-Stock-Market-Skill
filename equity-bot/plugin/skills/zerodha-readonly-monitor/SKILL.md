@@ -11,6 +11,9 @@ Give every run an accurate, timestamped, BROKER-CONFIRMED picture of orders, fil
 ## Required inputs
 Kite MCP session (authenticated); run time (IST); previous broker snapshot (`/mnt/project-files/equity-bot/broker-snapshots/` latest file, optional).
 
+## Connector status (checked 07 Dec 2026 from the user's screenshot of the Kite connector permissions)
+`orders`, `gtt`, `alerts` = **Blocked**; `market`, `portfolio`, `session`, `mutual_funds` = **Needs approval**. While `orders` is blocked: order book, order history, per-order trades and the trade book are **UNAVAILABLE**. Report `ORDERS: UNAVAILABLE (orders tool blocked in connector settings)`, reconcile holdings and positions only, never infer fills from holdings changes as broker-confirmed, and never work around the block. Broker-side protective orders are UNKNOWN. `orders` mixes read and write modes in one tool: unblocking it for reads also exposes place/modify/cancel to the connector, protected only by Zerodha's own approval flow.
+
 ## Data sources (READ modes only — exact allow-list)
 | Tool | Allowed modes | Purpose |
 |---|---|---|
@@ -19,11 +22,11 @@ Kite MCP session (authenticated); run time (IST); previous broker snapshot (`/mn
 | `portfolio` | `holdings` (type=full), `positions`, `margins` (only if asked) | holdings, positions |
 | `gtt` | `list` only, **only if the user's connector permission allows it** | broker-side stop/target triggers |
 | `market` | `quote`, `ltp` | prices for holdings |
-FORBIDDEN in every run, including tests: `orders` place/modify/cancel/approval_status/permissions; `gtt` place/modify/delete; `alerts` (all modes); `session` logout; `mutual_funds`; `open_kite_view`. The `orders` tool carries write modes on the same tool: call it **only** with `mode` in the allow-list above, and never pass price/quantity/transaction fields.
+FORBIDDEN in every run, including tests: `orders` place/modify/cancel/approval_status/permissions; `gtt` place/modify/delete; `alerts` (all modes); `market` option_chain; `session` logout; `mutual_funds`; `open_kite_view`. The `orders` tool carries write modes on the same tool: call it **only** with `mode` in the allow-list above, and never pass price/quantity/transaction fields.
 
 ## Methodology
 1. `session status`. Not authenticated / expired → sync FAILED; report "DATA UNAVAILABLE — Kite login required" and the manual check below. Stop.
-2. Fetch `orders list`, `orders all_trades`, `portfolio holdings` (full), `portfolio positions`, and `gtt list` if allowed. Page with `from`/`limit` until `has_more` is false. Record `fetched_at` (IST) per call.
+2. Fetch `portfolio holdings` (full) and `portfolio positions`; `orders list`, `orders all_trades` and `gtt list` only if the connector allows them (blocked → UNAVAILABLE, sync status PARTIAL, not FAILED). Page with `from`/`limit` until `has_more` is false. Record `fetched_at` (IST) per call.
 3. For any order that is PARTIAL, REJECTED or changed since the last snapshot: `orders history` and `orders trades` for that order_id.
 4. Copy tool output verbatim into JSON and run `python3 -I scripts/reconcile.py` (schema in the script header) with the previous snapshot.
 5. Save the output to `broker-snapshots/YYYY-MM-DD_HHMM.json` (never overwrite) and pass in-scope holdings to `portfolio-and-trade-journal`.

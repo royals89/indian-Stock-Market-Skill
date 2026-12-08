@@ -17,9 +17,12 @@ Project files only (journal, signal log, backtest outputs). Candles for backtest
 ## Methodology
 1. Build the trade list; run `python3 -I scripts/perf.py` (min_sample 30, OOS fraction 30%).
 2. Report ACTUAL and HYPOTHETICAL separately; never combine.
-3. Groups: strategy, regime (6 levels), sector. Underperforming = expectancy < 0 with n ≥ min_sample.
+3. Groups: strategy, regime (6 levels), sector, holding horizon (SHORT 2–5 / NORMAL 6–15 / EXTENDED 16–30 sessions) and entry type. Every group shows n and a sample-size warning (n < 10 VERY SMALL; n < min_sample INSUFFICIENT).
+3a. Execution quality (v1.3, per trade when fills and candles exist): MAE and MFE (₹, per share and R) from daily high/low during the hold; entry and exit slippage (actual vs planned, ₹ and %); gap-through-stop (first session after entry that opened below the stop, extra loss vs the stop).
+3b. Uncertainty: percentile bootstrap 95 % confidence intervals for expectancy and win rate (seeded, reproducible). A CI that includes 0 means no demonstrated edge.
+3c. Benchmark: each trade's return vs **NIFTY 500 TRI** over the same entry–exit window (TRI series from niftyindices.com, ingested with source and date). If only the price index is available the result is labelled `PROXY: price return (not TRI)`; if neither, UNAVAILABLE. Underperforming = expectancy < 0 with n ≥ min_sample.
 4. Walk-forward: earliest 70% in-sample vs latest 30% out-of-sample; flag failure or > 50% degradation.
-5. Backtest protocol (when the user asks for one): next-session entry at trigger (or open if it gaps through), stop/target on daily high/low with the worst-case assumption when both hit in one candle, gap-through stops filled at the open, Zerodha delivery charges via `eq_calc.py`, slippage = half spread (≥ 0.05%), ₹10,000 sizing, liquidity filter, corporate-action-checked candles. Mandatory disclosures: universe is today's NIFTY 500 (survivorship bias — delisted and removed stocks missing; point-in-time constituents unavailable), look-ahead controls used, data range.
+5. Backtest protocol (when the user asks for one): next-session entry at trigger (or open if it gaps through), stop/target on daily high/low with the worst-case assumption when both hit in one candle, gap-through stops filled at the open, Zerodha delivery charges via `eq_calc.py`, slippage = half spread (≥ 0.05%), ₹10,000 sizing, liquidity filter, corporate-action-checked candles (symbols/windows RESTRICTED by `corporate-action-and-price-adjustment` are excluded and listed). Mandatory disclosures: universe is today's NIFTY 500 (survivorship bias — delisted and removed stocks missing; point-in-time constituents unavailable), look-ahead controls used, data range.
 6. Research registration: record each hypothesis/parameter set in `/mnt/project-files/equity-bot/research/registry.jsonl` before testing; never edit a registered entry (append a new version with a reason).
 
 ## Output format
@@ -45,7 +48,7 @@ Trades missing source → rejected and listed. No closed trades → "NO DATA". B
 - In-sample expectancy ₹+300, OOS ₹−50 → "OUT-OF-SAMPLE FAILURE".
 
 ## Validation tests
-`tests/test_v12.py`: win rate, expectancy, profit factor, drawdown, no-loss PF, insufficient sample, source separation, OOS failure flag, unknown source rejection.
+`tests/test_v13.py`: MAE/MFE, slippage, gap-through-stop, TRI and PROXY benchmark, CI, sample warnings, horizon/entry-type groups. `tests/test_v12.py`: win rate, expectancy, profit factor, drawdown, no-loss PF, insufficient sample, source separation, OOS failure flag, unknown source rejection.
 
 ## Dependencies
 Upstream `portfolio-and-trade-journal`, signal log, `equity-signal-validation` (signal quality inputs). Feeds the WEEKLY report and dashboard section G.

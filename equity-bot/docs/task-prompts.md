@@ -1,13 +1,15 @@
-# v1.2 scheduled-task prompts
+# Scheduled-task prompts (v1.2 approved; v1.3 changes marked)
+
+> v1.3 note: the live tasks keep their v1.2 prompts until you edit them at claude.ai. They still work with plugin v1.3.0 (the plugin name and skills are unchanged; one skill is added). Changes below: plugin version, 12 specialists, orders UNAVAILABLE when blocked.
 
 Approved by the owner on 07 Dec 2026. Each scheduled task prompt = common block + its mode block. Create the tasks at claude.ai (Scheduled tasks) with these prompts.
 
 ## Common block (prepend to every prompt)
 
 ```
-Use plugin indian-equity-swing-intel v1.2.0: agent indian-equity-swing-trading-intelligence-bot, master skill indian-equity-market-intelligence and its 11 specialists. If a skill or the Kite MCP tools are missing, first line "SKILL MISSING: <name>" or "DATA UNAVAILABLE — <what>", and produce no signals.
+Use plugin indian-equity-swing-intel v1.3.0: agent indian-equity-swing-trading-intelligence-bot, master skill indian-equity-market-intelligence and its 12 specialists. If a skill or the Kite MCP tools are missing, first line "SKILL MISSING: <name>" or "DATA UNAVAILABLE — <what>", and produce no signals.
 Scope: NSE/BSE cash equity, delivery, long only. No F&O, options, intraday or short selling. NFO/MIS orders and positions, InvIT (-IV) and SGB (-GB) holdings are shown as OUT OF SCOPE and never analysed.
-Kite allow-list (read only): market (quote, ltp, ohlc, historical, search); portfolio mode holdings and positions; orders modes list, history, trades, all_trades; gtt mode list only if the connector permits it (if refused, report "broker protection: UNKNOWN (GTT not readable)"). Never call any orders/gtt/alerts write mode, permissions, session logout or mutual_funds. Never ask for or print credentials or tokens.
+Kite allow-list (read only): market (quote, ltp, ohlc, historical, search); portfolio mode holdings and positions; orders modes list, history, trades, all_trades only if the connector permits it (if blocked, report "ORDERS: UNAVAILABLE"); gtt mode list only if the connector permits it (if refused, report "broker protection: UNKNOWN (GTT not readable)"). Never call any orders/gtt/alerts write mode, permissions, session logout or mutual_funds. Never ask for or print credentials or tokens.
 If Kite is not authenticated, first line: "DATA UNAVAILABLE — Kite login required: open Claude and say 'log in to Kite'".
 Labels: BUY CANDIDATE, WAIT FOR CONFIRMATION, WATCHLIST, HOLD / MONITOR, REDUCE RISK REVIEW REQUIRED, EXIT REVIEW REQUIRED, AVOID, NO TRADE. Default NO TRADE. ₹10,000 max per BUY incl. charges, whole shares; stop never widened.
 Every number carries source, timestamp, freshness label (LIVE / DELAYED / HISTORICAL / UNAVAILABLE). Kite ohlc/ltp have no timestamp: label with fetch time. Never fabricate prices, fills, P&L or news. Scheduled runs are snapshots, never "real-time".

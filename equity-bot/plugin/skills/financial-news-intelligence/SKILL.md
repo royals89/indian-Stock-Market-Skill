@@ -23,7 +23,7 @@ Social media, Telegram/WhatsApp tips, and unnamed blogs are never sources (may b
 3. For each item: classify (EARNINGS, GUIDANCE, CONTRACT, CORP_ACTION, M&A, MGMT, REGULATORY, LITIGATION, POLICY, SECTOR, GLOBAL, MACRO), impact (POSITIVE/NEGATIVE/NEUTRAL/MIXED + one-line reason), affected stocks/sectors, and "possibly priced in?" (YES if the stock moved > 1×ATR in the news direction since publication, NO if not, UNKNOWN without candles — an observation, not a forecast).
 4. Status: CONFIRMED (official source or ≥2 established outlets) / UNVERIFIED.
 5. De-duplicate by event (same event from several outlets → one item with the best source; others listed as corroboration). Drop items older than the window unless they define an ongoing risk.
-6. Corporate actions with ex-dates are passed to `market-data-quality` (to explain price gaps). NSE pages may return 403 from cloud runs: use web search results that link to the exchange filing and say so.
+6. Corporate actions with ex-dates are written as candidate ledger records (verification UNVERIFIED unless the NSE/BSE filing or company disclosure was read) and passed to `corporate-action-and-price-adjustment`, which verifies terms and owns all factors. News-only explanations of large moves are leads, never VERIFIED. NSE pages may return 403 from cloud runs: use web search results that link to the exchange filing and say so.
 7. Event-risk flags for each symbol (including every current holding): results within `results_blackout_sessions`, ex-date (dividend/split/bonus) within validity, pending M&A/open offer, regulatory action.
 
 ## Output format

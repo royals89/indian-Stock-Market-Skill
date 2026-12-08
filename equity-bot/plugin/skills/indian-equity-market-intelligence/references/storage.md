@@ -10,6 +10,13 @@ Root: `/mnt/project-files/equity-bot/` (shared, survives sessions; last write wi
 | `data/eod_closes.csv` | EOD close panel for RS (Kite ohlc/historical) | screening | append |
 | `data/liquidity.csv` | median 20D traded value per symbol | screening | rewrite (small) |
 | `dq-incidents/YYYY-MM.jsonl` | data-quality failures | market-data-quality | append |
+| `data/raw/YYYY-MM-DD/<batch>.json` | verbatim Kite historical output | market-data-quality (ingest.py) | write once |
+| `data/ohlc/day/<EXCH>_<SYM>.csv` | accepted candles | ingest.py | append; conflicts rejected |
+| `data/ingestion/ledger.jsonl`, `data/ingestion/failed/` | every ingestion attempt; rejected rows | ingest.py | append / write once |
+| `data/coverage/universe-coverage-YYYY-MM-DD.json` | universe verification | screening (verify_universe.py) | new file per run |
+| `corporate-actions/ledger.jsonl` | verified/unverified corporate actions | corporate-action skill | append; corrections via `supersedes` |
+| `corporate-actions/adjustments.jsonl` | adjustment audit trail | corporate-action skill | append |
+| `market/regime-history.jsonl` | regime per post-market run | market analysis (breadth.py) | append |
 | `dashboard/snapshots/YYYY-MM-DD_HHMM.json` | full run snapshot (dataset columns in dashboard-snapshot.md) | master | new file per run |
 | `dashboard/latest.json` | copy of the newest snapshot | master | rewrite |
 | `performance/YYYY-Www.json` | perf.py output | performance analytics | new file per week |

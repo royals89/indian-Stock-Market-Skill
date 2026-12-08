@@ -58,5 +58,8 @@ Upstream `equity-market-analysis`; downstream `equity-technical-analysis` (short
 ## Maintenance
 Refresh `nifty500.csv` after each semi-annual index rebalance (niftyindices.com IndexConstituent CSVs). Current file: 500 rows, 50 N50, 50 Next 50, retrieved 2026-12-07.
 
+## Universe verification (v1.3)
+Run `python3 -I scripts/verify_universe.py` after each universe refresh and weekly: EQ series, NSE id format, Kite resolution (one 500-symbol `ltp` call → `missing_instruments`), sector mapping, fresh 20-day traded value, ≥ 61 sessions for 60-session RS, backfill complete, last close = last session. Save to `/mnt/project-files/equity-bot/data/coverage/universe-coverage-YYYY-MM-DD.json`. Report counts per check; say FULL only when every check passes for every row. Non-EQ rows (RR = REIT, BE = trade-for-trade) are listed and excluded from BUY research.
+
 ## Validation tests
 `tests/test_v12.py` (mocked panel): panel ingestion and duplicate refusal, RS 20/60 calculation, liquidity exclusion, unverified-liquidity penalty, PARTIAL coverage label, backfill queue ordering.

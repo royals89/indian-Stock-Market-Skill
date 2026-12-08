@@ -1,8 +1,10 @@
 # Data sources and provenance
 
 ## Kite MCP (official Zerodha hosted server https://mcp.kite.trade/mcp) — verified 2026-12-07 for cash equity
-Allowed (v1.2, APPROVED 07 Dec 2026): `market` modes `quote`, `ltp`, `ohlc`, `historical`, `search`; `session` mode=status; `help`; `portfolio` modes `holdings`, `positions` (`margins` only if asked); `orders` READ modes `list`, `history`, `trades`, `all_trades` only; `gtt` mode `list` only if the user's connector permission allows it.
-Forbidden always (also in tests): `orders` place/modify/cancel/approval_status/permissions; `gtt` place/modify/delete; `alerts` (all); `session` logout; `mutual_funds`; `open_kite_view`. `orders` exposes write modes on the same tool, so read-only is enforced by the allow-list above, the user's connector permissions and Zerodha's own order-approval page — not by the server.
+Allowed (APPROVED 07 Dec 2026; v1.3 adds connector status below): `market` modes `quote`, `ltp`, `ohlc`, `historical`, `search`; `session` mode=status; `help`; `portfolio` modes `holdings`, `positions` (`margins` only if asked); `orders` READ modes `list`, `history`, `trades`, `all_trades` only; `gtt` mode `list` only if the user's connector permission allows it.
+Forbidden always (also in tests): `orders` place/modify/cancel/approval_status/permissions; `gtt` place/modify/delete; `alerts` (all); `market` option_chain (F&O); `session` logout; `mutual_funds`; `open_kite_view`. `orders` exposes write modes on the same tool, so read-only is enforced by the allow-list above, the user's connector permissions and Zerodha's own order-approval page — not by the server.
+
+Connector status (user screenshot, 07 Dec 2026): `orders`, `gtt`, `alerts` **Blocked**; `market`, `portfolio`, `session`, `mutual_funds` **Needs approval**. Consequences: order book, trade book and broker-side protective orders are UNAVAILABLE; unattended scheduled runs depend on whether "Needs approval" tools can run without a person present (unverified until the next scheduled run). Never claim absolute read-only isolation: `orders` combines read and write modes and is safe only while blocked or while Zerodha's own approval flow applies.
 
 Verified 2026-12-07 (live session, 12:21 IST):
 - `quote` NSE:RELIANCE and BSE:RELIANCE: `timestamp`, `last_price`, `last_trade_time`, `average_price` (day VWAP), `volume`, `buy_quantity`, `sell_quantity`, `ohlc` (close = previous close), `lower/upper_circuit_limit`, 5-level `depth`. Up to 500 instruments per call.

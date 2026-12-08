@@ -18,6 +18,7 @@ Company name, NSE/BSE symbol, ISIN (from Kite `search`), sector/industry (univer
 Kite MCP has no fundamentals.
 
 ## Methodology
+0. Per-share figures (EPS, book value per share, DPS) across a split, bonus, rights issue or demerger are compared only on the restated basis stated in the filing, or restated with a VERIFIED factor from `corporate-action-and-price-adjustment`; otherwise mark the comparison UNAVAILABLE. A demerger changes the business itself: pre-demerger financials are not compared with post-demerger ones as like-for-like.
 For each metric record value, period, source URL, retrieval date:
 - Growth: revenue and net profit YoY (latest quarter and TTM), 3-year CAGR when available.
 - Profitability: operating (EBITDA) margin trend, EPS (TTM), ROE, ROCE.

@@ -1,37 +1,72 @@
-# Indian Equity Swing Trading Intelligence Bot: activation report (v1.2.0)
-07 Dec 2026. Status: **LIVE (4 scheduled tasks on).** Research and alerts only; nothing here is a trade recommendation. Replaces the v1.1 report of 14:20 IST.
+# Indian Equity Swing Trading Intelligence Bot — version, capability and activation report
 
-## 1. Plugin
-- Package: `equity-bot/indian-equity-swing-intel-v1.2.0.plugin` (v1.1.0 file kept). **You re-upload it** (Settings → Plugins) to replace v1.1.0.
-- Agent `indian-equity-swing-trading-intelligence-bot` → master skill `indian-equity-market-intelligence` → 11 specialists:
-  equity-market-analysis, stock-screening-intelligence, equity-technical-analysis, company-fundamental-analysis, financial-news-intelligence, equity-risk-management, equity-signal-validation, zerodha-readonly-monitor (new), portfolio-and-trade-journal (new), market-data-quality (new), swing-trade-performance-analytics (new).
-- Approved in v1.2: 8 labels (BUY CANDIDATE … NO TRADE), 6-level regime, full NIFTY 500 screening via end-of-day panel (40 symbols backfilled per post-market run; coverage PARTIAL until 95% have 60-session RS), Kite Option A.
-- Limits unchanged from 07 Dec 14:18 approval (config.md).
+**Authoritative report. Version 1.3.0, 07 Dec 2026 (IST).** Other docs link here instead of repeating these facts. Research and alerts only; nothing here is a trade recommendation; not a SEBI-registered adviser.
 
-## 2. Tests (mocked / simulated data)
-- `plugin/tests/test_v12.py`: 84/84 pass. `plugin/tests/test_equity_calc.py`: 38/38 pass. Duplicate `equity-bot/tests/` copy removed.
+## 1. Version and architecture
+- Plugin `indian-equity-swing-intel` **1.3.0** (package `indian-equity-swing-intel-v1.3.0.plugin`, built from `plugin/`; you upload it at Settings → Plugins; older packages are kept).
+- Agent `indian-equity-swing-trading-intelligence-bot` → master skill `indian-equity-market-intelligence` → **12 specialist skills (13 skills total)**:
 
-## 3. Live read-only verification (07 Dec)
-Kite session, holdings, positions, orders, trades and GTT list read successfully and reconciled; F&O/intraday activity and non-equity holdings (InvIT, SGB) correctly classed out of scope. No order, GTT or alert was created, changed or cancelled. Account details are kept in private project files, not in this repo.
+| # | Skill | Since | v1.3 change |
+|---|---|---|---|
+| 0 | indian-equity-market-intelligence (master, 12-step pipeline) | 1.0 | step 2 adds corporate-action check; 12 specialists |
+| 1 | market-data-quality | 1.2 | audited ingestion ledger (`ingest.py`); gaps → corporate-action skill |
+| 2 | **corporate-action-and-price-adjustment** | **1.3** | new |
+| 3 | equity-market-analysis | 1.0 | breadth % above EMAs, 52W highs/lows, sector persistence, FII/DII freshness, regime history |
+| 4 | stock-screening-intelligence | 1.0 | universe coverage verifier |
+| 5 | equity-technical-analysis | 1.0 | no indicators across RESTRICTED ex-dates |
+| 6 | company-fundamental-analysis | 1.0 | per-share restatement rule |
+| 7 | financial-news-intelligence | 1.0 | candidate corporate-action records (UNVERIFIED until filing read) |
+| 8 | equity-signal-validation | 1.0 | unchanged |
+| 9 | equity-risk-management | 1.0 | unchanged |
+| 10 | zerodha-readonly-monitor | 1.2 | orders Blocked → ORDERS UNAVAILABLE |
+| 11 | portfolio-and-trade-journal | 1.2 | corporate-action events, average-price check |
+| 12 | swing-trade-performance-analytics | 1.2 | MAE/MFE, slippage, gap-through-stop, TRI benchmark, CIs, sample warnings, horizon/entry-type groups |
 
-## 4. Scheduled tasks
-All four v1.2 tasks are ON (Asia/Kolkata). The v1.1 and F&O tasks were deleted.
-| Task | Schedule (IST) |
-|---|---|
-| Pre-market research | Mon–Fri 08:41 |
-| Market-hours tracking | Mon–Fri 10:17, 12:17, 14:17 |
-| Post-market scan & report | Mon–Fri 16:07 |
-| Weekly review | Sat 10:23 |
-Runs are snapshots at those times, not real-time monitoring. Prompts: `docs/task-prompts.md`.
+Unchanged in v1.3: config limits, strategies, labels, regime thresholds, the ₹10,000 per-trade cap, scheduled tasks.
 
-## 4a. NIFTY 500 panel
-One-time read-only backfill (07 Dec): 496 of 500 stocks have ≥ 61 sessions of daily closes (FULL coverage). BAGMANE, BIRET, EMBASSY, STLTECH have no Kite history. Panel data lives in private project files.
+## 2. Capability matrix (status as tested 07 Dec 2026)
+| Capability | Status | Evidence |
+|---|---|---|
+| Kite quotes / LTP / candles / instrument search | VERIFIED (read) | 500-symbol `ltp` 07 Dec ~17:58 IST: 496 returned, 4 missing |
+| Holdings | VERIFIED (read) | `portfolio holdings` 07 Dec ~18:03 IST: 22 rows, quantities match the dashboard dataset 22/22 |
+| Orders / trades / fills | **UNAVAILABLE** | `orders` Blocked in connector settings (user screenshot) |
+| GTT / broker-side stops | UNKNOWN | `gtt` Blocked |
+| Order placement / modify / cancel / GTT / alerts | NOT POSSIBLE from Claude (Blocked); never used | security doc |
+| Unattended scheduled runs | **UNVERIFIED** | `market`/`portfolio`/`session` set to Needs approval; next run 08 Dec 08:41 IST will show whether it stalls |
+| NIFTY 500 universe | PARTIAL (exact counts below) | `data/coverage/universe-coverage-2026-12-07.json` (private) |
+| Corporate-action verification | BUILT; 3 cases checked | HEGAM demerger VERIFIED (BSE filing), series RESTRICTED; POLICYBZR lead UNVERIFIED; BAJAJHFL no action found |
+| Ingestion ledger | BUILT; pilot OK | 1 batch (HEGAM, 15 candles) accepted |
+| Breadth % above EMA200 / 52W highs-lows | UNAVAILABLE | panel has ~61–78 sessions per symbol (needs 200 / 250) |
+| Dashboard | DATA PRESENT, partly stale | §5 |
+| Real-time monitoring | NOT AVAILABLE | runs are snapshots at fixed times |
 
-## 5. Dashboard
-Command Center: a private Claude artifact (Data type). Filled with the 07 Dec dry run. Post-market and market-hours runs refresh its data files (approved); the page itself is never changed by a run.
+## 3. NIFTY 500 coverage (07 Dec 2026)
+500 rows, 0 duplicates. EQ series 495 (non-EQ: BAGMANE, BIRET, EMBASSY = RR/REIT; HFCL, STLTECH = BE). Kite resolves 496 (missing BAGMANE, BIRET, EMBASSY, STLTECH). Sector mapped 500. TV20 present and fresh 496. ≥ 61 sessions for RS60 496. Fresh close (07 Dec) 496. TV20 below ₹20 cr: 107 (screening exclusion, not a coverage gap). **Eligible EQ with complete data: 494/495** (HFCL is BE series but resolves on Kite as NSE:HFCL; verify its series before research). Status: PARTIAL, not 100 %.
 
-## 6. Operating checklist
-1. Plugin v1.2.0 installed (re-upload after any update).
-2. Kite connector: `gtt` and `alerts` → Never allow; revoke future-orders permission (steps: `docs/security-and-capabilities.md` §3).
-3. Kite login is needed each day after 06:00 IST, or runs report DATA UNAVAILABLE.
-4. Tasks are switched on or off at claude.ai → Scheduled tasks.
+## 4. Tests (mocked/simulated data, no network, no orders)
+`python3 tests/run_all.py` → test_equity_calc 38/38, test_v12 84/84, test_v13 102/102, test_manifest 30/30 = **254 PASS, 0 FAIL**. `pytest -q tests` → 4 passed (wrapper).
+
+## 5. Dashboard (private Command Center artifact, 11 datasets)
+| Section | Dataset | Status |
+|---|---|---|
+| Market overview | market, indices, sectors | Present (07 Dec post-market data) |
+| Opportunities | opps | Present (18 rows) |
+| Orders | orders | **Stale**: last refreshed 17:34 IST 07 Dec; cannot refresh while `orders` is Blocked |
+| Portfolio / P&L | holdings | Present; quantities match live Kite 22/22 |
+| Stop-loss and targets | risk | Present; no AI plans recorded, broker protection UNKNOWN |
+| News | news, events | Thin (1 row each) |
+| Performance | trades | Empty (no closed journal trades) |
+| Data quality | dq | Present (14 checks) |
+The page itself was not rendered in this session (it is a typed artifact; no screenshot taken).
+
+## 6. Activation checklist
+1. Upload `indian-equity-swing-intel-v1.3.0.plugin` (replaces 1.2.1). The scheduled tasks keep working with their v1.2 prompts; update the prompts from `docs/task-prompts.md` when convenient.
+2. Kite connector: keep `orders`, `gtt`, `alerts` Blocked (current). Set `market`, `portfolio`, `session` to Allow if the 08:41 run stalls on approval. Block `mutual_funds`.
+3. Log in to Kite daily after 06:00 IST.
+4. Scheduled tasks: 4 v1.2 tasks ON (pre 08:41, market 10:17/12:17/14:17, post 16:07, weekly Sat 10:23). Not changed by v1.3.
+
+## 7. Known limits
+- Close-only legacy panel files cannot verify OHLC or corporate actions; full-OHLC history for all 500 symbols needs ~500 `historical` calls whose results must be written out by Claude (≈ 130,000 candles); not feasible in one chat thread. Ingestion grows per run instead.
+- Kite `ohlc`/`ltp` carry no timestamp; day candles carry only a date.
+- NSE/BSE archives often block cloud fetches; official PDFs were read through the device browser when connected.
+- Performance metrics stay INSUFFICIENT SAMPLE until 30 closed trades.
