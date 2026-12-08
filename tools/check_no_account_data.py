@@ -11,6 +11,7 @@ PATH_RX = re.compile(r"(broker-snapshots/|dryrun-inputs/|dashboard/data/|dashboa
 CONTENT_RX = [re.compile(r'"user_id"\s*:'), re.compile(r'"order_id"\s*:\s*"\d{6,}'),
               re.compile(r'"(api_key|access_token|api_secret|request_token)"\s*:'),
               re.compile(r'"average_price"\s*:.*"quantity"\s*:', re.S)]
+DATA_EXT = (".json", ".jsonl", ".csv", ".txt", ".log")
 ALLOW = ("equity-bot/plugin/tests/", "tools/check_no_account_data.py")
 
 def main(files):
@@ -20,6 +21,8 @@ def main(files):
             continue
         if PATH_RX.search(f):
             bad.append((f, "path matches account/runtime data pattern")); continue
+        if not f.endswith(DATA_EXT):
+            continue                      # code/docs name these fields legitimately; only data files are scanned
         try:
             txt = open(f, errors="ignore").read()
         except OSError:
