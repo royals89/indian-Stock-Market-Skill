@@ -2,7 +2,7 @@
 Usage: python3 tests/run_all.py     exit code 0 only if every script passes."""
 import os, re, subprocess, sys
 H = os.path.dirname(os.path.abspath(__file__))
-SCRIPTS = ["test_equity_calc.py", "test_v12.py", "test_v13.py"]
+SCRIPTS = ["test_equity_calc.py", "test_v12.py", "test_v13.py", "test_manifest.py"]
 
 def run(name):
     p = subprocess.run([sys.executable, "-I", os.path.join(H, name)], capture_output=True, text=True, cwd=H)

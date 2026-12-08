@@ -44,7 +44,7 @@ Unchanged in v1.3: config limits, strategies, labels, regime thresholds, the ₹
 500 rows, 0 duplicates. EQ series 495 (non-EQ: BAGMANE, BIRET, EMBASSY = RR/REIT; HFCL, STLTECH = BE). Kite resolves 496 (missing BAGMANE, BIRET, EMBASSY, STLTECH). Sector mapped 500. TV20 present and fresh 496. ≥ 61 sessions for RS60 496. Fresh close (07 Dec) 496. TV20 below ₹20 cr: 107 (screening exclusion, not a coverage gap). **Eligible EQ with complete data: 494/495** (HFCL is BE series but resolves on Kite as NSE:HFCL; verify its series before research). Status: PARTIAL, not 100 %.
 
 ## 4. Tests (mocked/simulated data, no network, no orders)
-`python3 tests/run_all.py` → test_equity_calc 38/38, test_v12 84/84, test_v13 102/102 = **224 PASS, 0 FAIL**. `pytest -q tests` → 3 passed (wrapper).
+`python3 tests/run_all.py` → test_equity_calc 38/38, test_v12 84/84, test_v13 102/102, test_manifest 30/30 = **254 PASS, 0 FAIL**. `pytest -q tests` → 4 passed (wrapper).
 
 ## 5. Dashboard (private Command Center artifact, 11 datasets)
 | Section | Dataset | Status |

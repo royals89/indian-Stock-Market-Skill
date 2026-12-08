@@ -12,7 +12,7 @@ Research-only NSE/BSE cash-equity swing analysis (2–30 sessions), max ₹10,00
 
 ## Tests (mocked / simulated data, no network)
 ```bash
-python3 tests/run_all.py            # 38 + 84 + 102 checks
+python3 tests/run_all.py            # 38 + 84 + 102 + 30 checks
 python3 -m pytest -q tests          # pytest wrapper over the same scripts
 ```
 

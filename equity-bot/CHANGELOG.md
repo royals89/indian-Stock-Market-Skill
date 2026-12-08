@@ -8,7 +8,9 @@
 - `stock-screening-intelligence`: `verify_universe.py` coverage report (EQ series, Kite resolution, sector map, TV20, RS60 history, freshness).
 - Integration notes in technical, fundamental, news, journal, Zerodha monitor and master skills.
 - Kite security: `orders` documented as a mixed read/write tool; `market option_chain` added to the forbidden list; Blocked `orders` handled as ORDERS UNAVAILABLE.
-- Tests: `test_v13.py` (102 checks), `run_all.py`, pytest wrapper. `tools/check_no_account_data.py` public-repo guard.
+- Tests: `test_v13.py` (102 checks), `test_manifest.py` (30 checks: plugin description ≤ 500 characters, 13 skills, frontmatter), `run_all.py`, pytest wrapper.
+- plugin.json description shortened to 387 characters (the uploader rejects > 500).
+- `tools/check_no_account_data.py` public-repo guard.
 - Docs: one authoritative report (`activation-report.md`); stale v1.0/v1.1/v1.2 references and skill counts fixed; README label list aligned with the approved 8 labels.
 - No change to trading parameters, strategies, labels or regime thresholds.
 

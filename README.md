@@ -112,7 +112,7 @@ archive/                  Retired F&O bot (indian-fo-intel v0.2.0), reference on
 ## Tests
 ```bash
 cd equity-bot/plugin
-python3 tests/run_all.py            # all scripts: 38 + 84 + 102 checks
+python3 tests/run_all.py            # all scripts: 38 + 84 + 102 + 30 checks
 python3 -m pytest -q tests          # same scripts through pytest
 python3 ../../tools/check_no_account_data.py   # run before every push (public repo guard)
 ```
